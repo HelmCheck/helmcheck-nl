@@ -56,6 +56,28 @@
     </section>
 
     <main class="main-wrap">
+        <div class="card" style="border: 2px solid #0284c7; background: #f8fafc;">
+            <h2 class="sec-title">Interactieve Helmmaat &amp; Keurmerk Calculator</h2>
+            <p style="font-size: 14px; color: #475569; margin-bottom: 16px;">Meet je hoofdomtrek met een meetlint (ongeveer 1,5 cm boven je wenkbrauwen en oren) en bereken direct jouw helmmaat en verplichte keurmerk.</p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px;">
+                <div>
+                    <label for="hoofdCm" style="display: block; font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">1. Hoofdomtrek (in cm):</label>
+                    <input type="number" id="hoofdCm" min="44" max="66" placeholder="Bijv. 55" style="width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; font-family: inherit; box-sizing: border-box;">
+                </div>
+                <div>
+                    <label for="helmVoertuig" style="display: block; font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">2. Type voertuig:</label>
+                    <select id="helmVoertuig" style="width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; font-family: inherit; background: #ffffff; box-sizing: border-box;">
+                        <option value="25">E-bike, fatbike, bakfiets of e-step (tot 25 km/u)</option>
+                        <option value="45">Speedpedelec of opgevoerd (tot 45 km/u)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" onclick="berekenHelmmaat()" class="btn" style="width: 100%; border: none; cursor: pointer; font-size: 15px;">Bereken mijn helmmaat &amp; keurmerk →</button>
+
+            <div id="helmMaatResultaat" style="display: none; margin-top: 16px; background: #ffffff; border-left: 4px solid #0284c7; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.06);"></div>
+        </div>
         <div class="card">
             <h2 class="sec-title">1. Welk keurmerk is verplicht voor jouw fiets?</h2>
             <p style="font-size:15px; color:#475569; margin-bottom:12px;">In Nederland en Europa zijn er twee officiële keurmerken voor elektrische fietsen en speedpedelecs. Kijk altijd aan de binnenkant van de helm naar het witte keurmerklabel:</p>
@@ -93,5 +115,42 @@
         <a href="#" onclick="CookieConsent.showPreferences(); return false;" style="color: inherit; text-decoration: underline;">Cookie-instellingen</a>
     </footer>
     <script src="cookies.js"></script>
+
+        <script>
+    function berekenHelmmaat() {
+        const cm = parseFloat(document.getElementById('hoofdCm').value);
+        const type = document.getElementById('helmVoertuig').value;
+        const box = document.getElementById('helmMaatResultaat');
+
+        if (isNaN(cm) || cm < 44 || cm > 66) {
+            box.style.display = 'block';
+            box.style.borderLeftColor = '#dc2626';
+            box.innerHTML = '<strong style="color:#dc2626;">Vul een geldige hoofdomtrek in tussen 44 en 66 cm.</strong><br><span style="font-size:13px;color:#475569;">Tip: Gebruik een flexibel meetlint of een touwtje en leg dat langs een liniaal.</span>';
+            return;
+        }
+
+        let maat = '';
+        let doelgroep = '';
+        if (cm < 48) { maat = 'XXS (44 – 48 cm)'; doelgroep = 'Peuter / jong kind'; }
+        else if (cm < 52) { maat = 'XS (48 – 52 cm)'; doelgroep = 'Kleuter / kind'; }
+        else if (cm < 55) { maat = 'S (52 – 55 cm)'; doelgroep = 'Tiener / kleine volwassen maat'; }
+        else if (cm < 59) { maat = 'M (55 – 59 cm)'; doelgroep = 'Standaard maat (meest gekozen door tieners & volwassenen)'; }
+        else if (cm < 62) { maat = 'L (59 – 62 cm)'; doelgroep = 'Grote volwassen maat'; }
+        else { maat = 'XL (62 – 66 cm)'; doelgroep = 'Extra grote maat'; }
+
+        const keurmerk = (type === '45')
+            ? '<strong>NTA 8776</strong> (speedpedelec-helm) of <strong>ECE 22.05 / 22.06</strong> (bromfietshelm) — verplichte bescherming bij hogere snelheden tot 45 km/u.'
+            : '<strong>EN 1078</strong> (Europese norm voor fiets-, skate- en stephelmen) — de wettelijke basisnorm voor voertuigen tot 25 km/u.';
+
+        box.style.display = 'block';
+        box.style.borderLeftColor = '#0284c7';
+        box.innerHTML =
+            '<div style="font-size:16px;font-weight:800;color:#0f172a;margin-bottom:6px;">Jouw geadviseerde helmmaat: <span style="color:#0284c7;">' + maat + '</span></div>' +
+            '<div style="font-size:13px;color:#64748b;margin-bottom:10px;">Categorie: ' + doelgroep + ' (bij ' + cm + ' cm hoofdomtrek)</div>' +
+            '<div style="font-size:14px;color:#334155;line-height:1.5;"><strong>Vereist keurmerk:</strong> ' + keurmerk + '</div>' +
+            '<div style="font-size:13px;color:#64748b;margin-top:8px;"><em>Tip: Zit je precies op de grens (bijv. 55 of 59 cm) of draag je een dunne muts/hoofddoek? Kies dan de grotere maat en stel hem strak af met de draaiknop achterop.</em></div>';
+    }
+    </script>
+    
 </body>
 </html>
