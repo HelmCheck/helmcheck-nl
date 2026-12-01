@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opgevoerde fatbike checken: GPS-meter &amp; P08-check – Helmcheck.nl</title>
+    <meta name="description" content="Twijfel je of een fatbike of e-bike is opgevoerd? Meet direct de echte snelheid met onze GPS-snelheidsmeter en doe de 3-stappen Ouder-check (gashendel & P08).">
+    <link rel="canonical" href="https://helmcheck.nl/info/opgevoerde-fatbike-herkennen-snelheid-check.html">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/cookies.js" defer></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Fatbike GPS-snelheidsmeter & Ouder-check",
+          "url": "https://helmcheck.nl/info/opgevoerde-fatbike-herkennen-snelheid-check.html",
+          "applicationCategory": "UtilityApplication",
+          "operatingSystem": "All",
+          "inLanguage": "nl",
+          "description": "Gratis online GPS-snelheidsmeter en 3-stappen controle om te zien of een fatbike of e-bike legaal is begrensd op 25 km/u.",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://helmcheck.nl/" },
+            { "@type": "ListItem", "position": 2, "name": "Kennisbank", "item": "https://helmcheck.nl/info/index.html" },
+            { "@type": "ListItem", "position": 3, "name": "Opgevoerde fatbike checken", "item": "https://helmcheck.nl/info/opgevoerde-fatbike-herkennen-snelheid-check.html" }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <div class="nav-left">
+                <a href="/index.html" class="logo">
+                    <img src="/logo.png" alt="Helmcheck.nl logo" class="logo-img">
+                </a>
+                <nav class="menu">
+                    <a href="/index.html">Helmcheck</a>
+                    <a href="/index.html#nieuws">Laatste nieuws</a>
+                    <a href="/wetgeving.html">Wetgeving &amp; Boetes</a>
+                    <a href="/info/index.html" class="active">Kennisbank</a>
+                    <a href="/helmen.html">Keurmerken &amp; Helmen</a>
+                </nav>
+            </div>
+            <span class="badge">✓ Richtlijnen 2026 / 2027</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Opgevoerde fatbike checken: GPS-snelheidsmeter &amp; Ouder-check</h1>
+        <p>Sommige opgevoerde fatbikes blijven 25 km/u tonen op het eigen schermpje, terwijl ze veel harder rijden. Meet hier veilig de echte GPS-snelheid en doe de 3-stappen controle.</p>
+    </section>
+
+    <main class="main-wrap">
+        <div class="card" style="border: 2px solid #0284c7; background: #f8fafc;">
+            <h2 class="sec-title">1. Live GPS-snelheidsmeter (voor op je telefoon)</h2>
+            <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">Zet je telefoon in een stuurhouder (of stop hem in je jaszak om achteraf de topsnelheid te bekijken). Locatiegegevens blijven 100% op je eigen telefoon en worden nergens opgeslagen.</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: center;">
+                    <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Huidige snelheid</div>
+                    <div id="gpsNu" style="font-size: 34px; font-weight: 800; color: #0f172a; margin: 4px 0;">0.0</div>
+                    <div style="font-size: 13px; color: #64748b;">km/u</div>
+                </div>
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: center;">
+                    <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Hoogst gemeten</div>
+                    <div id="gpsMax" style="font-size: 34px; font-weight: 800; color: #0284c7; margin: 4px 0;">0.0</div>
+                    <div style="font-size: 13px; color: #64748b;">km/u</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="gpsStartBtn" onclick="startGpsMeting()" class="btn" style="flex: 1; border: none; cursor: pointer;">Start GPS-meting →</button>
+                <button type="button" onclick="resetGpsMeting()" style="padding: 12px 16px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; font-weight: 700; cursor: pointer;">Reset</button>
+            </div>
+
+            <div id="gpsStatus" style="margin-top: 14px; font-size: 14px; color: #475569; background: #ffffff; padding: 12px 14px; border-radius: 10px; border-left: 4px solid #94a3b8;">
+                Klik op <strong>Start GPS-meting</strong> en geef toestemming voor locatie om te beginnen. <em>Let op: houd je ogen altijd op de weg en gebruik geen telefoon in de hand (€ 170,- boete).</em>
+            </div>
+        </div>
+                <div class="card">
+            <h2 class="sec-title">2. De 3-stappen Ouder-check (zonder te sleutelen)</h2>
+            <p style="font-size: 15px; color: #475569; margin-bottom: 12px;">Wil je thuis in de schuur controleren of de fatbike van je kind legaal is afgesteld? Loop deze drie punten na:</p>
+            <ul class="info-list">
+                <li><strong>Stap 1 – Test de gashendel (stilstaand / naast de fiets):</strong> Zet de fiets aan en druk op het duimgas zonder aan de trappers te draaien. Rijdt de fiets sneller dan <strong>6 km/u</strong> (wandeltempo)? Dan is hij in Nederland niet toegestaan als fiets en is een helm nu al verplicht (€ 130,- boete).</li>
+                <li><strong>Stap 2 – Bekijk display-instelling P08:</strong> Bij veel displays (zoals M5, S866 en Ouxi-modellen) kom je in het instellingenmenu door de <strong>+ en – knop tegelijk</strong> 2 seconden ingedrukt te houden. Blader met de aan/uit-knop naar <strong>P08</strong> (maximumsnelheid). Staat hier <code>25</code>? Dan staat de begrenzer netjes op 25 km/u. Staat hier <code>45</code>, <code>50</code> of <code>100</code>? Dan is de fiets opgevoerd. <em>(Verlaat het menu weer door + en – ingedrukt te houden zonder iets te forceren).</em></li>
+                <li><strong>Stap 3 – Check de motorsticker (250W):</strong> Op de naaf van het achterwiel staat bijna altijd het vermogen gegraveerd of op een sticker vermeld. Voor een legale e-bike/fatbike mag dit maximaal <strong>250W</strong> zijn (geen 500W of 750W).</li>
+            </ul>
+            <p style="font-size: 14px; color: #475569; margin-top: 14px;"><strong>Lees ook:</strong> <a href="/info/fatbike-rollerbank-controle-regels-boetes.html" style="color: #0284c7; font-weight: 600;">Fatbike op de rollerbank: Hoe werkt een politiecontrole en wat zijn de boetes? →</a></p>
+            <a href="/index.html" class="btn" style="margin-top: 10px;">Doe direct de Helmplicht-check →</a>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Helmcheck.nl &ndash; Onafhankelijk informatieplatform voor elektrische tweewielers. | <a href="/privacy-en-disclaimer.html" style="color:#64748b; text-decoration:underline;">Privacy, Cookies &amp; Disclaimer</a> | <a href="#" onclick="openCookieSettings(); return false;" style="color:#64748b; text-decoration:underline;">Cookie-instellingen</a>
+    </footer>
+
+    <script>
+    let watchId = null;
+    let maxSnelheid = 0;
+
+    function startGpsMeting() {
+        const statusBox = document.getElementById('gpsStatus');
+        const btn = document.getElementById('gpsStartBtn');
+
+        if (!('geolocation' in navigator)) {
+            statusBox.innerHTML = '<strong style="color:#dc2626;">GPS wordt niet ondersteund door deze browser.</strong>';
+            return;
+        }
+
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+            btn.textContent = 'Start GPS-meting →';
+            statusBox.innerHTML = 'Meting gepauzeerd. Hoogst gemeten snelheid: <strong>' + maxSnelheid.toFixed(1) + ' km/u</strong>.';
+            return;
+        }
+
+        btn.textContent = 'Pauzeer meting';
+        statusBox.style.borderLeftColor = '#0284c7';
+        statusBox.innerHTML = 'GPS-signaal zoeken... Fiets een stukje rechtuit voor een nauwkeurige meting.';
+
+        watchId = navigator.geolocation.watchPosition(
+            function(pos) {
+                const ms = pos.coords.speed;
+                const kmh = (ms !== null && ms >= 0) ? (ms * 3.6) : 0;
+                document.getElementById('gpsNu').textContent = kmh.toFixed(1);
+
+                if (kmh > maxSnelheid) {
+                    maxSnelheid = kmh;
+                    document.getElementById('gpsMax').textContent = maxSnelheid.toFixed(1);
+                }
+
+                if (maxSnelheid > 27.5) {
+                    statusBox.style.borderLeftColor = '#dc2626';
+                    statusBox.innerHTML = '<strong style="color:#dc2626;">Let op: Snelheid boven 25 km/u gemeten (' + maxSnelheid.toFixed(1) + ' km/u)!</strong> Biedt de motor ondersteuning boven 25 km/u? Dan valt het voertuig onder de bromfietsregels en is een helm nu al verplicht.';
+                } else {
+                    statusBox.style.borderLeftColor = '#16a34a';
+                    statusBox.innerHTML = '<strong style="color:#166534;">Actieve GPS-meting:</strong> Tot nu toe binnen de wettelijke grens van 25 km/u gebleven.';
+                }
+            },
+            function() {
+                statusBox.style.borderLeftColor = '#dc2626';
+                statusBox.innerHTML = '<strong style="color:#dc2626;">Geen toegang tot GPS-locatie.</strong> Controleer of locatietoegang voor je browser aanstaat op je telefoon.';
+                btn.textContent = 'Start GPS-meting →';
+                watchId = null;
+            },
+            { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+        );
+    }
+
+    function resetGpsMeting() {
+        maxSnelheid = 0;
+        document.getElementById('gpsNu').textContent = '0.0';
+        document.getElementById('gpsMax').textContent = '0.0';
+        const statusBox = document.getElementById('gpsStatus');
+        statusBox.style.borderLeftColor = '#94a3b8';
+        statusBox.innerHTML = 'Teller op 0 gezet. Klik op <strong>Start GPS-meting</strong> om opnieuw te meten.';
+    }
+    </script>
+</body>
+</html>
