@@ -95,7 +95,7 @@
             <p style="font-size: 15px; color: #475569; margin-bottom: 12px;">Wil je thuis in de schuur controleren of de fatbike van je kind legaal is afgesteld? Loop deze drie punten na:</p>
             <ul class="info-list">
                 <li><strong>Stap 1 – Test de gashendel (stilstaand / naast de fiets):</strong> Zet de fiets aan en druk op het duimgas zonder aan de trappers te draaien. Rijdt de fiets sneller dan <strong>6 km/u</strong> (wandeltempo)? Dan is hij in Nederland niet toegestaan als fiets en is een helm nu al verplicht (€ 130,- boete).</li>
-                <li><strong>Stap 2 – Bekijk display-instelling P08:</strong> Bij veel displays (zoals M5, S866 en Ouxi-modellen) kom je in het instellingenmenu door de <strong>+ en – knop tegelijk</strong> 2 seconden ingedrukt te houden. Blader met de aan/uit-knop naar <strong>P08</strong> (maximumsnelheid). Staat hier <code>25</code>? Dan staat de begrenzer netjes op 25 km/u. Staat hier <code>45</code>, <code>50</code> of <code>100</code>? Dan is de fiets opgevoerd. <em>(Verlaat het menu weer door + en – ingedrukt te houden zonder iets te forceren).</em></li>
+                <li><strong>Stap 2 – Bekijk display-instelling P08:</strong> Bij veel displays (zoals M5, S866 en Ouxi-modellen) kom je in het instellingenmenu door de <strong>+ en – knop tegelijk</strong> 2 seconden ingedrukt te houden. Blader met de aan/uit-knop naar <strong>P08</strong> (maximumsnelheid). Staat hier <code>25</code>? Dan staat de begrenzer netjes op 25 km/u. Staat hier <code>45</code> of <code>50</code>? Dan is de fiets opgevoerd. <em>(Let op: bij sommige displays staat P08 voor het motorvermogen in procenten (<code>100</code>); test bij twijfel altijd ook met de GPS-meter of de motor bij 25 km/u stopt met ondersteunen. Verlaat het menu weer door + en – ingedrukt te houden).</em></li>
                 <li><strong>Stap 3 – Check de motorsticker (250W):</strong> Op de naaf van het achterwiel staat bijna altijd het vermogen gegraveerd of op een sticker vermeld. Voor een legale e-bike/fatbike mag dit maximaal <strong>250W</strong> zijn (geen 500W of 750W).</li>
             </ul>
             <p style="font-size: 14px; color: #475569; margin-top: 14px;"><strong>Lees ook:</strong> <a href="/info/fatbike-rollerbank-controle-regels-boetes.html" style="color: #0284c7; font-weight: 600;">Fatbike op de rollerbank: Hoe werkt een politiecontrole en wat zijn de boetes? →</a></p>
@@ -109,7 +109,19 @@
 
     <script>
     let watchId = null;
+    let wakeLock = null;
     let maxSnelheid = 0;
+
+    async function zetSchermWakker(aan) {
+        try {
+            if (aan && 'wakeLock' in navigator) {
+                wakeLock = await navigator.wakeLock.request('screen');
+            } else if (!aan && wakeLock !== null) {
+                await wakeLock.release();
+                wakeLock = null;
+            }
+        } catch (e) {}
+    }
 
     function startGpsMeting() {
         const statusBox = document.getElementById('gpsStatus');
@@ -123,17 +135,21 @@
         if (watchId !== null) {
             navigator.geolocation.clearWatch(watchId);
             watchId = null;
+            zetSchermWakker(false);
             btn.textContent = 'Start GPS-meting →';
             statusBox.innerHTML = 'Meting gepauzeerd. Hoogst gemeten snelheid: <strong>' + maxSnelheid.toFixed(1) + ' km/u</strong>.';
             return;
         }
 
         btn.textContent = 'Pauzeer meting';
+        zetSchermWakker(true);
         statusBox.style.borderLeftColor = '#0284c7';
         statusBox.innerHTML = 'GPS-signaal zoeken... Fiets een stukje rechtuit voor een nauwkeurige meting.';
 
         watchId = navigator.geolocation.watchPosition(
             function(pos) {
+                if (pos.coords.accuracy && pos.coords.accuracy > 25) return;
+
                 const ms = pos.coords.speed;
                 const kmh = (ms !== null && ms >= 0) ? (ms * 3.6) : 0;
                 document.getElementById('gpsNu').textContent = kmh.toFixed(1);
@@ -155,6 +171,7 @@
                 statusBox.style.borderLeftColor = '#dc2626';
                 statusBox.innerHTML = '<strong style="color:#dc2626;">Geen toegang tot GPS-locatie.</strong> Controleer of locatietoegang voor je browser aanstaat op je telefoon.';
                 btn.textContent = 'Start GPS-meting →';
+                zetSchermWakker(false);
                 watchId = null;
             },
             { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
