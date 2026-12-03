@@ -159,7 +159,7 @@
 
     const kaart = L.map('nlRegioKaart', { scrollWheelZoom: false }).setView([52.1326, 5.2913], 7);
 
-    L.tileLayer('https://{s}://{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap &copy; CARTO',
         maxZoom: 18
     }).addTo(kaart);
@@ -205,7 +205,7 @@
         detailBox.innerHTML = 'Locatie <strong>' + invoer.replace(/</g, '') + '</strong> opzoeken op de kaart...';
 
         try {
-            const resp = await fetch('https://openstreetmap.org' + encodeURIComponent(invoer));
+            const resp = await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=nl&limit=1&q=' + encodeURIComponent(invoer));
             const data = await resp.json();
             if (data && data.length > 0) {
                 const lat = parseFloat(data[0].lat);
