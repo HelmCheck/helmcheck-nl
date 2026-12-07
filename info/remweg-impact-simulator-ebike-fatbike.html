@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remweg &amp; Impact Simulator: E-bike &amp; Fatbike – Helmcheck.nl</title>
+    <meta name="description" content="Test zelf het verschil tussen 15, 25 en 38 km/u op een e-bike of fatbike. Zie de remweg in meters en voel met je telefoon de impact met en zonder fietshelm.">
+    <link rel="canonical" href="https://helmcheck.nl/info/remweg-impact-simulator-ebike-fatbike.html">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/cookies.js" defer></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Interactieve Remweg & Impact Simulator (E-bike & Fatbike)",
+          "url": "https://helmcheck.nl/info/remweg-impact-simulator-ebike-fatbike.html",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "All",
+          "inLanguage": "nl",
+          "description": "Interactieve simulator die de remweg en val-impact op 15, 25 en 38 km/u laat zien en voelen op een smartphone.",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://helmcheck.nl/" },
+            { "@type": "ListItem", "position": 2, "name": "Kennisbank", "item": "https://helmcheck.nl/info/index.html" },
+            { "@type": "ListItem", "position": 3, "name": "Remweg & Impact Simulator", "item": "https://helmcheck.nl/info/remweg-impact-simulator-ebike-fatbike.html" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <style>
+        .sim-track { position: relative; height: 74px; background: #1e293b; border-radius: 12px; overflow: hidden; margin: 16px 0; border: 2px solid #334155; }
+        .sim-road-line { position: absolute; top: 50%; left: 0; right: 0; border-top: 2px dashed #64748b; }
+        .sim-bike { position: absolute; top: 18px; left: 10px; font-size: 28px; transition: left 1.1s cubic-bezier(0.22, 1, 0.36, 1); z-index: 2; }
+        .sim-obstacle { position: absolute; top: 18px; left: 52%; font-size: 28px; z-index: 1; }
+        .sim-shake { animation: shakeScreen 0.35s ease-in-out; }
+        @keyframes shakeScreen {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <div class="nav-left">
+                <a href="/index.html" class="logo">
+                    <img src="/logo.png" alt="Helmcheck.nl logo" class="logo-img">
+                </a>
+                <nav class="menu">
+                    <a href="/index.html">Helmcheck</a>
+                    <a href="/index.html#nieuws">Laatste nieuws</a>
+                    <a href="/wetgeving.html">Wetgeving &amp; Boetes</a>
+                    <a href="/info/index.html" class="active">Kennisbank</a>
+                    <a href="/helmen.html">Keurmerken &amp; Helmen</a>
+                </nav>
+            </div>
+            <span class="badge">✓ Richtlijnen 2026 / 2027</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Remweg &amp; Impact Simulator: Ervaar het verschil op je telefoon</h1>
+        <p>Hoeveel meter heb je nodig om stil te staan bij 15, 25 of 38 km/u — en hoe hard komt een val aan? Test het hier en voel de impact via je telefoon.</p>
+    </section>
+
+    <main class="main-wrap">
+        <div class="card" id="simCard" style="border: 2px solid #0284c7; background: #f8fafc;">
+            <h2 class="sec-title">Stel jouw rit in en test de noodstop</h2>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                <div>
+                    <label for="simSnelheid" style="display: block; font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">1. Snelheid &amp; voertuig:</label>
+                    <select id="simSnelheid" style="width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-family: inherit; background: #ffffff;">
+                        <option value="15">15 km/u — Gewone stadsfiets</option>
+                        <option value="25" selected>25 km/u — Legale e-bike / fatbike</option>
+                        <option value="38">38 km/u — Opgevoerde fatbike</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="simWegdek" style="display: block; font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">2. Wegdek:</label>
+                    <select id="simWegdek" style="width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-family: inherit; background: #ffffff;">
+                        <option value="droog" selected>Droog asfalt</option>
+                        <option value="nat">Nat wegdek / regen</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="simHelm" style="display: block; font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">3. Hoofdbescherming:</label>
+                    <select id="simHelm" style="width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-family: inherit; background: #ffffff;">
+                        <option value="geen" selected>Zonder fietshelm</option>
+                        <option value="helm">Met goedgekeurde helm (EN 1078)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" onclick="startImpactSim()" class="btn" style="width: 100%; border: none; cursor: pointer; font-size: 15px;">Test noodstop &amp; voel de impact →</button>
+
+            <div class="sim-track">
+                <div class="sim-road-line"></div>
+                <div class="sim-bike" id="simBike">🚲</div>
+                <div class="sim-obstacle" title="Plotseling obstakel op 10 meter">⚠️</div>
+            </div>
+
+            <div id="simResultaat" style="background: #ffffff; border-left: 4px solid #0284c7; padding: 16px; border-radius: 10px; font-size: 14px; color: #334155;">
+                Kies een snelheid en klik op <strong>Test noodstop &amp; voel de impact</strong>. <em>(Op een smartphone trilt je toestel mee bij een botsing; op desktop schudt het scherm).</em>
+            </div>
+        </div>
+                <div class="card">
+            <h2 class="sec-title">Waarom maakt 10 km/u extra zo'n enorm verschil?</h2>
+            <p style="font-size:15px; color:#475569; margin-bottom:12px;">Veel fietsers denken dat 38 km/u op een opgevoerde fatbike maar "een beetje sneller" is dan 25 km/u. In de natuurkunde neemt de bewegingsenergie echter <strong>kwadratisch</strong> toe met je snelheid:</p>
+            <ul class="info-list">
+                <li><strong>Reactietijd (1 seconde):</strong> Voordat je vingers überhaupt de remhendels inknijpen, leg je bij 15 km/u al 4,2 meter af — en bij 38 km/u ruim <strong>10,5 meter</strong>.</li>
+                <li><strong>Totale stopafstand:</strong> Inclusief remweg sta je bij 15 km/u op droog asfalt binnen ca. <strong>6 meter</strong> stil. Bij 25 km/u is dat al <strong>12 tot 14 meter</strong>, en bij 38 km/u op een nat fietspad schiet je door tot ruim <strong>28 meter</strong>.</li>
+                <li><strong>De klap op je hoofd:</strong> Een val op 25 km/u komt qua botskracht overeen met een vrije val van ongeveer <strong>2,5 meter hoogte</strong> recht op het asfalt. Een goedgekeurde helm (keurmerk EN 1078) absorbeert een groot deel van die piekenergie.</li>
+            </ul>
+            <p style="font-size:14px; color:#475569; margin-top:14px;"><strong>Lees ook:</strong> <a href="/info/interview-vvn-helmplicht-jongeren-2027.html" style="color:#0284c7; font-weight:600;">Veilig Verkeer Nederland (VVN): "Wacht niet op wetgeving om je kind te beschermen" →</a></p>
+            <a href="/index.html" class="btn" style="margin-top:10px;">Doe direct de Helmplicht-check →</a>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Helmcheck.nl &ndash; Onafhankelijk informatieplatform voor elektrische tweewielers. | <a href="/privacy-en-disclaimer.html" style="color:#64748b; text-decoration:underline;">Privacy, Cookies &amp; Disclaimer</a> | <a href="#" onclick="openCookieSettings(); return false;" style="color:#64748b; text-decoration:underline;">Cookie-instellingen</a>
+    </footer>
+
+    <script>
+    function startImpactSim() {
+        const snelheid = parseInt(document.getElementById('simSnelheid').value, 10);
+        const wegdek = document.getElementById('simWegdek').value;
+        const helm = document.getElementById('simHelm').value;
+        const bike = document.getElementById('simBike');
+        const box = document.getElementById('simResultaat');
+        const card = document.getElementById('simCard');
+
+        bike.style.transition = 'none';
+        bike.style.left = '10px';
+        card.classList.remove('sim-shake');
+
+        // Berekening reactieafstand (1 sec) + remweg
+        const ms = snelheid / 3.6;
+        const reactieMeter = ms * 1.0;
+        const remFactor = (wegdek === 'nat') ? 0.085 : 0.055;
+        const remMeter = (snelheid * snelheid) * remFactor * 0.28;
+        const totaalMeter = reactieMeter + remMeter;
+
+        // Obstakel staat op 11 meter (52% van de baan)
+        const botsing = totaalMeter > 11.0;
+        const eindPercentage = Math.min(86, Math.round((totaalMeter / 26) * 86));
+
+        setTimeout(function() {
+            bike.style.transition = 'left 1.0s cubic-bezier(0.22, 1, 0.36, 1)';
+            bike.style.left = eindPercentage + '%';
+        }, 40);
+
+        setTimeout(function() {
+            if (botsing) {
+                card.classList.add('sim-shake');
+                if ('vibrate' in navigator) {
+                    if (snelheid >= 38) navigator.vibrate([220, 80, 350]);
+                    else navigator.vibrate([150, 60, 200]);
+                }
+            } else if ('vibrate' in navigator) {
+                navigator.vibrate(45);
+            }
+
+            const valHoogte = ((ms * ms) / (2 * 9.81)).toFixed(1);
+            const helmTekst = (helm === 'helm')
+                ? '<span style="color:#166534; font-weight:700;">Met goedgekeurde helm (EN 1078):</span> De schokdempende binnenschaal vangt een groot deel van de klap op en verkleint de kans op ernstig hersenletsel aanzienlijk.'
+                : '<span style="color:#dc2626; font-weight:700;">Zonder fietshelm:</span> Je schedel vangt de volledige klap (vergelijkbaar met een val van <strong>' + valHoogte + ' meter</strong> hoogte) direct op het asfalt op.';
+
+            if (botsing) {
+                box.style.borderLeftColor = '#dc2626';
+                box.innerHTML =
+                    '<div style="font-size:16px; font-weight:800; color:#dc2626; margin-bottom:6px;">⚠️ Botsing! Totale stopafstand: ' + totaalMeter.toFixed(1) + ' meter</div>' +
+                    '<div style="margin-bottom:8px;">Bij <strong>' + snelheid + ' km/u</strong> op ' + (wegdek === 'nat' ? 'een nat wegdek' : 'droog asfalt') + ' leg je eerst ' + reactieMeter.toFixed(1) + ' meter af tijdens je reactietijd, plus ' + remMeter.toFixed(1) + ' meter remweg. Je stond niet op tijd stil voor het obstakel op 11 meter.</div>' +
+                    '<div>' + helmTekst + '</div>';
+            } else {
+                box.style.borderLeftColor = '#16a34a';
+                box.innerHTML =
+                    '<div style="font-size:16px; font-weight:800; color:#166534; margin-bottom:6px;">✓ Op tijd stil! Totale stopafstand: ' + totaalMeter.toFixed(1) + ' meter</div>' +
+                    '<div style="margin-bottom:8px;">Bij <strong>' + snelheid + ' km/u</strong> op ' + (wegdek === 'nat' ? 'een nat wegdek' : 'droog asfalt') + ' sta je binnen ' + totaalMeter.toFixed(1) + ' meter stil — ruim vóór het obstakel op 11 meter.</div>' +
+                    '<div>' + helmTekst + '</div>';
+            }
+        }, 950);
+    }
+    </script>
+</body>
+</html>
