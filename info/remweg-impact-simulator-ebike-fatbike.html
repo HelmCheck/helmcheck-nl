@@ -39,10 +39,14 @@
     }
     </script>
     <style>
-        .pov-box { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #0f172a; box-shadow: 0 12px 30px rgba(15,23,42,0.22); user-select: none; -webkit-user-select: none; }
-        #povCanvas { display: block; width: 100%; height: 360px; background: #1e293b; }
-        .hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; z-index: 3; }
-        .hud-pill { background: rgba(15,23,42,0.82); color: #ffffff; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; border: 1px solid rgba(255,255,255,0.15); }
+        .pov-box { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #090d16; box-shadow: 0 14px 34px rgba(15,23,42,0.28); user-select: none; -webkit-user-select: none; }
+        .video-stage { position: relative; width: 100%; height: 360px; overflow: hidden; perspective: 800px; background: #0f172a; }
+        #povVideo { width: 100%; height: 100%; object-fit: cover; transform-origin: center bottom; transition: transform 0.14s ease-out, filter 0.12s ease-out; }
+        .hazard-flash { display: none; position: absolute; inset: 0; background: radial-gradient(circle, rgba(220,38,38,0.18) 0%, rgba(15,23,42,0.75) 100%); z-index: 4; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; pointer-events: none; }
+        .hazard-badge { background: #dc2626; color: #ffffff; font-size: 20px; font-weight: 800; padding: 10px 20px; border-radius: 12px; border: 2px solid #fef08a; box-shadow: 0 8px 24px rgba(220,38,38,0.65); text-transform: uppercase; letter-spacing: 0.5px; }
+        .hazard-dist-bar { margin-top: 10px; background: rgba(15,23,42,0.9); color: #fef08a; font-size: 15px; font-weight: 800; padding: 6px 14px; border-radius: 999px; }
+        .hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; z-index: 5; }
+        .hud-pill { background: rgba(15,23,42,0.85); color: #ffffff; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; border: 1px solid rgba(255,255,255,0.18); }
         .brake-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; background: #0f172a; }
         .brake-btn { padding: 18px 10px; border-radius: 12px; border: 2px solid #334155; background: #1e293b; color: #f8fafc; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; transition: all 0.08s; }
         .brake-btn:active, .brake-btn.pressed { background: #dc2626; border-color: #f87171; transform: scale(0.97); }
@@ -77,7 +81,7 @@
     <main class="main-wrap">
         <div class="card" id="setupCard" style="border: 2px solid #0284c7; background: #f8fafc;">
             <h2 class="sec-title">Stel jouw rit in (je krijgt maar 1 poging)</h2>
-            <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">Zodra je start, rijd je door een Nederlandse woonstraat. Duikt er plotseling gevaar op? Gebruik dan direct je <strong>linker- en rechterrem</strong> (tip: beide tegelijk vol inknijpen op nat asfalt laat je slippen — pompend remmen werkt beter).</p>
+            <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">Zodra je start, rijd je met echt beeld over het fietspad. Duikt er plotseling gevaar op? Gebruik dan direct je <strong>linker- en rechterrem</strong> (tip: beide tegelijk vol inknijpen op nat asfalt laat je slippen — pompend remmen werkt beter).</p>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
                 <div>
@@ -103,12 +107,18 @@
         <div class="pov-box" id="simContainer" style="display: none; margin-bottom: 20px;">
             <div class="hud-top">
                 <span class="hud-pill" id="hudSpeed">25.0 km/u</span>
-                <span class="hud-pill" id="hudSlip" style="color: #7dd3fc;">Grip: OK</span>
+                <span class="hud-pill" id="hudSlip" style="color: #7dd3fc;">Snelheid constant</span>
             </div>
-            <canvas id="povCanvas" width="760" height="360"></canvas>
+            <div class="video-stage">
+                <video id="povVideo" src="/fietspad.pov.mp4" playsinline muted loop preload="auto"></video>
+                <div class="hazard-flash" id="hazardOverlay">
+                    <div class="hazard-badge">⚠ NOODSTOP! PORTIER SLAAT OPEN</div>
+                    <div class="hazard-dist-bar" id="hazardMeters">Afstand: 13.5 meter</div>
+                </div>
+            </div>
             <div class="brake-controls">
-                <button type="button" class="brake-btn" id="btnLeft">⬅ Linkerrem (Voor)<br><span style="font-size:11px;font-weight:400;color:#cbd5e1;">Houd vast / pomp</span></button>
-                <button type="button" class="brake-btn" id="btnRight">Rechterrem (Achter) ➡<br><span style="font-size:11px;font-weight:400;color:#cbd5e1;">Houd vast / pomp</span></button>
+                <button type="button" class="brake-btn" id="btnLeft">⬅ Linkerrem (Voor)<br><span style="font-size:11px;font-weight:400;color:#cbd5e1;">Voorover duiken / pomp</span></button>
+                <button type="button" class="brake-btn" id="btnRight">Rechterrem (Achter) ➡<br><span style="font-size:11px;font-weight:400;color:#cbd5e1;">Stabiliseren / pomp</span></button>
             </div>
         </div>
 
@@ -118,7 +128,7 @@
             <p style="font-size:15px; color:#475569; margin-bottom:12px;">Op een elektrische fiets of fatbike lig je veel sneller op topsnelheid dan op een gewone stadsfiets, terwijl de meeste fietsers hun reactietijd onderschatten:</p>
             <ul class="info-list">
                 <li><strong>Reactietijd (ca. 0,7 tot 1,0 seconde):</strong> Voordat je vingers überhaupt je remhendels inknijpen, ben je bij 25 km/u al ruim 5 tot 7 meter verder — en bij 38 km/u zelfs bijna 10 meter.</li>
-                <li><strong>Blokkeren vs. pompend remmen:</strong> Knijp je beide remmen in paniek tegelijk vol in op klinkers of nat asfalt, dan blokkeert je voorwiel en glijd je door. Doseer je links en rechts afwisselend, dan behoud je grip en sta je meters eerder stil.</li>
+                <li><strong>Voorover duiken &amp; pompend remmen:</strong> Knijp je alleen je voorrem vol in of blokkeer je beide remmen op nat asfalt, dan duikt je gewicht naar voren en slip je door. Doseer je links en rechts afwisselend, dan behoud je grip en sta je meters eerder stil.</li>
                 <li><strong>De klap op je hoofd:</strong> Een goedgekeurde fietshelm (<strong>EN 1078</strong>) vangt bij een val of aanrijding een groot deel van de botsenergie op en verkleint de kans op ernstig hersenletsel aanzienlijk.</li>
             </ul>
             <a href="/index.html" class="btn" style="margin-top:10px;">Check direct de wetgeving voor jouw situatie →</a>
@@ -141,15 +151,16 @@
     let startSpeed = 25;
     let distanceM = 0;
     let hazardTriggerM = 28;
-    let hazardDistanceM = 16;
+    let hazardDistanceM = 13.5;
     let hazardActive = false;
     let hazardAppearTime = 0;
     let firstBrakeReactionMs = null;
     let lastFrameTime = 0;
     let slipFactor = 0;
 
-    const canvas = document.getElementById('povCanvas');
-    const ctx = canvas.getContext('2d');
+    const videoEl = document.getElementById('povVideo');
+    const hazardOverlay = document.getElementById('hazardOverlay');
+    const hazardMetersEl = document.getElementById('hazardMeters');
 
     function bindBrakeBtn(id, side) {
         const el = document.getElementById(id);
@@ -177,7 +188,8 @@
 
     bindBrakeBtn('btnLeft', 'L');
     bindBrakeBtn('btnRight', 'R');
-            window.addEventListener('keydown', (e) => {
+
+    window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowLeft' || e.key === 'a') {
             leftBrake = true;
             document.getElementById('btnLeft').classList.add('pressed');
@@ -193,8 +205,7 @@
         if (e.key === 'ArrowLeft' || e.key === 'a') { leftBrake = false; leftHoldTime = 0; document.getElementById('btnLeft').classList.remove('pressed'); }
         if (e.key === 'ArrowRight' || e.key === 'd') { rightBrake = false; rightHoldTime = 0; document.getElementById('btnRight').classList.remove('pressed'); }
     });
-
-    function startEenmaligeRit() {
+            function startEenmaligeRit() {
         const voertuig = document.getElementById('ritVoertuig').value;
         if (voertuig === 'stadsfiets') startSpeed = 15;
         else if (voertuig === 'fatbike25') startSpeed = 25;
@@ -202,7 +213,7 @@
 
         speedKmh = startSpeed;
         distanceM = 0;
-        hazardTriggerM = 22 + Math.random() * 22;
+        hazardTriggerM = 22 + Math.random() * 20;
         hazardDistanceM = 13.5;
         hazardActive = false;
         firstBrakeReactionMs = null;
@@ -211,6 +222,13 @@
         leftHoldTime = 0;
         rightHoldTime = 0;
         slipFactor = 0;
+
+        hazardOverlay.style.display = 'none';
+        videoEl.style.transform = 'scale(1.04) rotateX(0deg) translateY(0px)';
+        videoEl.style.filter = 'none';
+        videoEl.currentTime = 0;
+        videoEl.playbackRate = startSpeed / 25;
+        videoEl.play().catch(() => {});
 
         document.getElementById('setupCard').style.display = 'none';
         document.getElementById('blackoutResult').style.display = 'none';
@@ -221,160 +239,6 @@
         animId = requestAnimationFrame(loopSim);
     }
 
-    function tekenNederlandseStraat(dist, hazDist, isSlip, hazLane) {
-        const w = canvas.width;
-        const h = canvas.height;
-        const horizonY = 158;
-
-        // 1. Lucht met subtiele bewolking
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-        skyGrad.addColorStop(0, '#475569');
-        skyGrad.addColorStop(0.6, '#94a3b8');
-        skyGrad.addColorStop(1, '#e2e8f0');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, w, horizonY);
-
-        // 2. Stoep & berm links en rechts
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(0, horizonY, w, h - horizonY);
-
-        // 3. Rijbaan (donker asfalt links) + Rood Nederlands fietspad (rechts)
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.moveTo(w * 0.44, horizonY);
-        ctx.lineTo(w * 0.54, horizonY);
-        ctx.lineTo(w * 0.48, h);
-        ctx.lineTo(w * 0.04, h);
-        ctx.closePath();
-        ctx.fill();
-
-        // Rood fietspad met witte kantstrepen
-        ctx.fillStyle = '#991b1b';
-        ctx.beginPath();
-        ctx.moveTo(w * 0.54, horizonY);
-        ctx.lineTo(w * 0.61, horizonY);
-        ctx.lineTo(w * 0.94, h);
-        ctx.lineTo(w * 0.48, h);
-        ctx.closePath();
-        ctx.fill();
-
-        // Witte scheidingslijn tussen weg en fietspad
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.54, horizonY);
-        ctx.lineTo(w * 0.48, h);
-        ctx.stroke();
-
-        // Bewegende middenstreepjes voor snelheidsgevoel
-        const stripeOffset = (dist * 24) % 50;
-        for (let z = 1; z < 14; z++) {
-            const p = Math.pow(z / 14, 2.1);
-            const y = horizonY + p * (h - horizonY);
-            if (((z * 40 + stripeOffset) % 80) < 40) {
-                ctx.fillStyle = 'rgba(255,255,255,0.6)';
-                ctx.fillRect(w * 0.49 - p * 23, y, 3 + p * 4, 8 * p);
-            }
-        }
-
-        // 4. Nederlandse rijtjeshuizen met daken, ramen & lantaarnpalen (van ver naar dichtbij)
-        const loopLen = 400;
-        const objOffset = (dist * 16) % loopLen;
-        for (let i = 0; i < 8; i++) {
-            const prog = ((i * 50 + objOffset) % loopLen) / loopLen;
-            const scale = Math.pow(prog, 2.1);
-            if (scale < 0.03) continue;
-
-            const y = horizonY + scale * 185;
-            const houseW = 28 + scale * 145;
-            const houseH = 38 + scale * 175;
-
-            // Links huizenblok
-            const lx = w * 0.41 - scale * 320 - houseW;
-            ctx.fillStyle = (i % 2 === 0) ? '#7c2d12' : '#9a3412';
-            ctx.fillRect(lx, y - houseH, houseW, houseH);
-            // Dakrand
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(lx - 2, y - houseH - 6 * scale, houseW + 4, 7 * scale);
-            // Ramen met licht
-            ctx.fillStyle = '#fef08a';
-            ctx.fillRect(lx + houseW * 0.2, y - houseH * 0.72, houseW * 0.22, houseH * 0.24);
-            ctx.fillRect(lx + houseW * 0.58, y - houseH * 0.72, houseW * 0.22, houseH * 0.24);
-
-            // Rechts huizenblok + geparkeerde auto's langs het fietspad (zodat het obstakel onverwacht komt!)
-            const rx = w * 0.63 + scale * 310;
-            ctx.fillStyle = (i % 2 === 0) ? '#9a3412' : '#7c2d12';
-            ctx.fillRect(rx, y - houseH, houseW, houseH);
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(rx - 2, y - houseH - 6 * scale, houseW + 4, 7 * scale);
-
-            // Geparkeerde auto's rechts naast het fietspad (elke 2e positie)
-            if (i % 2 === 1) {
-                const carW = 46 * scale;
-                const carH = 34 * scale;
-                const cx = w * 0.59 + scale * 225;
-                ctx.fillStyle = (i % 4 === 1) ? '#334155' : '#475569';
-                ctx.fillRect(cx, y - carH, carW, carH);
-                ctx.fillStyle = '#94a3b8';
-                ctx.fillRect(cx + carW * 0.15, y - carH * 0.85, carW * 0.7, carH * 0.35);
-                // Rode achterlichten
-                ctx.fillStyle = '#ef4444';
-                ctx.fillRect(cx + 3 * scale, y - carH * 0.38, 7 * scale, 5 * scale);
-                ctx.fillRect(cx + carW - 10 * scale, y - carH * 0.38, 7 * scale, 5 * scale);
-            }
-        }
-
-        // 5. Plotseling gevaar (pas zichtbaar zodra hazardActive = true, komt vanachter een geparkeerde auto!)
-        if (hazardActive) {
-            const prox = Math.max(0, Math.min(1, 1 - (hazDist / 13.5)));
-            const scale = 0.3 + Math.pow(prox, 1.7) * 1.75;
-            const baseY = horizonY + 30 + prox * 175;
-            const baseX = w * 0.58 + prox * 95;
-
-            // Geparkeerde auto waar het gevaar vandaan komt
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(baseX, baseY - 52 * scale, 110 * scale, 54 * scale);
-            ctx.fillStyle = '#64748b';
-            ctx.fillRect(baseX + 12 * scale, baseY - 46 * scale, 84 * scale, 20 * scale);
-
-            // Openslaand portier + overstekend persoon op het fietspad
-            ctx.fillStyle = '#dc2626';
-            ctx.fillRect(baseX - 48 * scale, baseY - 44 * scale, 50 * scale, 40 * scale);
-            // Persoon naast het portier
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath();
-            ctx.arc(baseX - 58 * scale, baseY - 52 * scale, 9 * scale, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#0284c7';
-            ctx.fillRect(baseX - 66 * scale, baseY - 42 * scale, 16 * scale, 32 * scale);
-        }
-
-        // 6. Fatbike / e-bike stuur + remhendels onderin beeld (reageert op jouw duimen!)
-        const shakeX = isSlip ? (Math.random() - 0.5) * 14 : 0;
-        const diveY = (leftBrake || rightBrake) ? 8 : 0;
-        ctx.strokeStyle = '#090d16';
-        ctx.lineWidth = 14;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(w * 0.16 + shakeX, h + 6);
-        ctx.quadraticCurveTo(w * 0.5 + shakeX, h - 46 + diveY, w * 0.84 + shakeX, h + 6);
-        ctx.stroke();
-
-        // Remhendels links en rechts (kleuren rood op als je ze inknijpt)
-        ctx.strokeStyle = leftBrake ? '#ef4444' : '#94a3b8';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.25 + shakeX, h - 14 + diveY);
-        ctx.lineTo(w * 0.34 + shakeX, h - 22 + diveY + (leftBrake ? 6 : 0));
-        ctx.stroke();
-
-        ctx.strokeStyle = rightBrake ? '#ef4444' : '#94a3b8';
-        ctx.beginPath();
-        ctx.moveTo(w * 0.75 + shakeX, h - 14 + diveY);
-        ctx.lineTo(w * 0.66 + shakeX, h - 22 + diveY + (rightBrake ? 6 : 0));
-        ctx.stroke();
-    }
-
     function loopSim(now) {
         const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
         lastFrameTime = now;
@@ -382,30 +246,29 @@
         if (leftBrake) leftHoldTime += dt;
         if (rightBrake) rightHoldTime += dt;
 
-        // Snelheid blijft 100% constant op 15, 25 of 38 km/u totdat je zelf remt!
         let decel = 0;
         const slipEl = document.getElementById('hudSlip');
 
         if (leftBrake && rightBrake) {
             if (leftHoldTime > 0.36 && rightHoldTime > 0.36) {
                 slipFactor = 1;
-                decel = 2.4; // Slippen = langere remweg!
+                decel = 2.4;
                 slipEl.textContent = '⚠ SLIPPEN! Laat kort los (pompen)';
                 slipEl.style.color = '#f87171';
             } else {
                 slipFactor = 0;
-                decel = 6.2; // Optimale remvertraging
+                decel = 6.2;
                 slipEl.textContent = '✓ Goede remdruk!';
                 slipEl.style.color = '#4ade80';
             }
         } else if (leftBrake || rightBrake) {
             slipFactor = 0;
-            decel = 3.2; // Eén rem = halve remkracht
-            slipEl.textContent = 'Remt half (pak beide remmen)';
+            decel = 3.2;
+            slipEl.textContent = leftBrake ? 'Voorrem actief (duikt voorover)' : 'Achterrem actief';
             slipEl.style.color = '#facc15';
         } else {
             slipFactor = 0;
-            decel = 0; // Geen automatische vertraging meer!
+            decel = 0;
             slipEl.textContent = 'Snelheid constant';
             slipEl.style.color = '#7dd3fc';
         }
@@ -414,35 +277,42 @@
         const speedMs = speedKmh / 3.6;
         distanceM += speedMs * dt;
 
-        // Gevaar duikt op na een willekeurige afstand (tussen 22 en 42 meter) op 13.5m voor je
+        videoEl.playbackRate = Math.max(0.1, speedKmh / 25);
+        const duikGraden = leftBrake ? (rightBrake ? 9 : 11) : (rightBrake ? 4 : 0);
+        const duikY = leftBrake ? 14 : (rightBrake ? 6 : 0);
+        const slipX = (slipFactor > 0) ? (Math.random() - 0.5) * 12 : 0;
+        videoEl.style.transform = 'scale(1.08) rotateX(' + duikGraden + 'deg) translateY(' + duikY + 'px) translateX(' + slipX + 'px)';
+
         if (!hazardActive && distanceM >= hazardTriggerM) {
             hazardActive = true;
             hazardDistanceM = 13.5;
             hazardAppearTime = now;
+            hazardOverlay.style.display = 'flex';
         }
 
         if (hazardActive) {
             hazardDistanceM -= speedMs * dt;
+            hazardMetersEl.textContent = 'Afstand tot portier: ' + Math.max(0, hazardDistanceM).toFixed(1) + ' meter';
         }
 
         document.getElementById('hudSpeed').textContent = speedKmh.toFixed(1) + ' km/u';
-        tekenNederlandseStraat(distanceM, hazardDistanceM, slipFactor > 0);
 
         if (hazardActive && hazardDistanceM <= 0.7 && speedKmh > 1.5) {
+            videoEl.pause();
             if (navigator.vibrate) navigator.vibrate([200, 60, 280]);
             toonBlackoutEindscherm(true);
             return;
         }
 
         if (hazardActive && speedKmh <= 0.5) {
+            videoEl.pause();
             toonBlackoutEindscherm(false);
             return;
         }
 
         animId = requestAnimationFrame(loopSim);
     }
-
-    function toonBlackoutEindscherm(gebotst) {
+            function toonBlackoutEindscherm(gebotst) {
         document.getElementById('simContainer').style.display = 'none';
         const box = document.getElementById('blackoutResult');
         box.style.display = 'block';
@@ -492,7 +362,7 @@
             '</div>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">' +
                 '<a href="/helmen.html" class="btn" style="flex:1;text-align:center;">Check direct jouw helmmaat &amp; keurmerk →</a>' +
-                '<a href="https://api.whatsapp.com' + encodeURIComponent('Durf jij de 1-Kans Remtest aan op je fatbike of e-bike? Test je reactietijd vóór de klap: https://helmcheck.nl') + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:12px 16px;border-radius:10px;background:#16a34a;color:#ffffff;font-weight:700;text-decoration:none;">Daag vrienden uit op WhatsApp →</a>' +
+                '<a href="https://whatsapp.com' + encodeURIComponent('Durf jij de 1-Kans Remtest aan op je fatbike of e-bike? Test je reactietijd vóór de klap: https://helmcheck.nl') + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:12px 16px;border-radius:10px;background:#16a34a;color:#ffffff;font-weight:700;text-decoration:none;">Daag vrienden uit op WhatsApp →</a>' +
             '</div>' +
             retryKnop;
     }
