@@ -202,8 +202,8 @@
 
         speedKmh = startSpeed;
         distanceM = 0;
-        hazardTriggerM = 18 + Math.random() * 14;
-        hazardDistanceM = 15.5;
+        hazardTriggerM = 22 + Math.random() * 22;
+        hazardDistanceM = 13.5;
         hazardActive = false;
         firstBrakeReactionMs = null;
         leftBrake = false;
@@ -221,121 +221,192 @@
         animId = requestAnimationFrame(loopSim);
     }
 
-    function tekenNederlandseStraat(dist, hazDist, isSlip) {
+    function tekenNederlandseStraat(dist, hazDist, isSlip, hazLane) {
         const w = canvas.width;
         const h = canvas.height;
-        const horizonY = 165;
+        const horizonY = 158;
 
+        // 1. Lucht met subtiele bewolking
         const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-        skyGrad.addColorStop(0, '#64748b');
-        skyGrad.addColorStop(1, '#cbd5e1');
+        skyGrad.addColorStop(0, '#475569');
+        skyGrad.addColorStop(0.6, '#94a3b8');
+        skyGrad.addColorStop(1, '#e2e8f0');
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, w, horizonY);
 
-        ctx.fillStyle = '#334155';
+        // 2. Stoep & berm links en rechts
+        ctx.fillStyle = '#475569';
         ctx.fillRect(0, horizonY, w, h - horizonY);
 
-        ctx.fillStyle = '#991b1b';
+        // 3. Rijbaan (donker asfalt links) + Rood Nederlands fietspad (rechts)
+        ctx.fillStyle = '#1e293b';
         ctx.beginPath();
-        ctx.moveTo(w * 0.42, horizonY);
-        ctx.lineTo(w * 0.58, horizonY);
-        ctx.lineTo(w * 0.88, h);
-        ctx.lineTo(w * 0.12, h);
+        ctx.moveTo(w * 0.44, horizonY);
+        ctx.lineTo(w * 0.54, horizonY);
+        ctx.lineTo(w * 0.48, h);
+        ctx.lineTo(w * 0.04, h);
         ctx.closePath();
         ctx.fill();
 
-        const stripeOffset = (dist * 18) % 40;
-        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        // Rood fietspad met witte kantstrepen
+        ctx.fillStyle = '#991b1b';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.54, horizonY);
+        ctx.lineTo(w * 0.61, horizonY);
+        ctx.lineTo(w * 0.94, h);
+        ctx.lineTo(w * 0.48, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Witte scheidingslijn tussen weg en fietspad
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
         ctx.lineWidth = 3;
-        for (let z = 1; z < 12; z++) {
-            const p1 = Math.pow(z / 12, 2);
-            const y = horizonY + p1 * (h - horizonY);
-            if (((z * 35 + stripeOffset) % 70) < 35) {
-                ctx.beginPath();
-                ctx.moveTo(w * 0.5, y);
-                ctx.lineTo(w * 0.5, y + 10 * p1);
-                ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(w * 0.54, horizonY);
+        ctx.lineTo(w * 0.48, h);
+        ctx.stroke();
+
+        // Bewegende middenstreepjes voor snelheidsgevoel
+        const stripeOffset = (dist * 24) % 50;
+        for (let z = 1; z < 14; z++) {
+            const p = Math.pow(z / 14, 2.1);
+            const y = horizonY + p * (h - horizonY);
+            if (((z * 40 + stripeOffset) % 80) < 40) {
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.fillRect(w * 0.49 - p * 23, y, 3 + p * 4, 8 * p);
             }
         }
 
-        const objOffset = (dist * 12) % 60;
-        for (let i = 0; i < 6; i++) {
-            const prog = ((i * 60 + objOffset) % 360) / 360;
-            const scale = Math.pow(prog, 1.8);
-            const y = horizonY + scale * 150;
-            const houseW = 24 + scale * 110;
-            const houseH = 30 + scale * 140;
+        // 4. Nederlandse rijtjeshuizen met daken, ramen & lantaarnpalen (van ver naar dichtbij)
+        const loopLen = 400;
+        const objOffset = (dist * 16) % loopLen;
+        for (let i = 0; i < 8; i++) {
+            const prog = ((i * 50 + objOffset) % loopLen) / loopLen;
+            const scale = Math.pow(prog, 2.1);
+            if (scale < 0.03) continue;
 
+            const y = horizonY + scale * 185;
+            const houseW = 28 + scale * 145;
+            const houseH = 38 + scale * 175;
+
+            // Links huizenblok
+            const lx = w * 0.41 - scale * 320 - houseW;
             ctx.fillStyle = (i % 2 === 0) ? '#7c2d12' : '#9a3412';
-            ctx.fillRect(w * 0.36 - scale * 270 - houseW, y - houseH, houseW, houseH);
-            ctx.fillRect(w * 0.64 + scale * 270, y - houseH, houseW, houseH);
-
-            ctx.fillStyle = '#14532d';
-            ctx.beginPath();
-            ctx.arc(w * 0.40 - scale * 230, y - houseH * 0.55, 10 + scale * 32, 0, Math.PI * 2);
-            ctx.arc(w * 0.60 + scale * 230, y - houseH * 0.55, 10 + scale * 32, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(w * 0.66, horizonY + 12, 68, 36);
-        ctx.fillStyle = '#0284c7';
-        ctx.fillRect(w * 0.66 + 4, horizonY + 16, 60, 28);
-
-        if (hazardActive) {
-            const prox = Math.max(0, Math.min(1, 1 - (hazDist / 16)));
-            const scale = 0.25 + Math.pow(prox, 1.6) * 1.45;
-            const carX = w * 0.62 - prox * 75;
-            const carY = horizonY + 25 + prox * 155;
-
+            ctx.fillRect(lx, y - houseH, houseW, houseH);
+            // Dakrand
             ctx.fillStyle = '#0f172a';
-            ctx.fillRect(carX, carY - 45 * scale, 95 * scale, 48 * scale);
-            ctx.fillStyle = '#ef4444';
-            ctx.fillRect(carX - 38 * scale, carY - 38 * scale, 40 * scale, 36 * scale);
+            ctx.fillRect(lx - 2, y - houseH - 6 * scale, houseW + 4, 7 * scale);
+            // Ramen met licht
             ctx.fillStyle = '#fef08a';
-            ctx.font = 'bold ' + Math.round(14 * scale) + 'px Plus Jakarta Sans, sans-serif';
-            ctx.fillText('⚠', carX - 24 * scale, carY - 14 * scale);
+            ctx.fillRect(lx + houseW * 0.2, y - houseH * 0.72, houseW * 0.22, houseH * 0.24);
+            ctx.fillRect(lx + houseW * 0.58, y - houseH * 0.72, houseW * 0.22, houseH * 0.24);
+
+            // Rechts huizenblok + geparkeerde auto's langs het fietspad (zodat het obstakel onverwacht komt!)
+            const rx = w * 0.63 + scale * 310;
+            ctx.fillStyle = (i % 2 === 0) ? '#9a3412' : '#7c2d12';
+            ctx.fillRect(rx, y - houseH, houseW, houseH);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(rx - 2, y - houseH - 6 * scale, houseW + 4, 7 * scale);
+
+            // Geparkeerde auto's rechts naast het fietspad (elke 2e positie)
+            if (i % 2 === 1) {
+                const carW = 46 * scale;
+                const carH = 34 * scale;
+                const cx = w * 0.59 + scale * 225;
+                ctx.fillStyle = (i % 4 === 1) ? '#334155' : '#475569';
+                ctx.fillRect(cx, y - carH, carW, carH);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(cx + carW * 0.15, y - carH * 0.85, carW * 0.7, carH * 0.35);
+                // Rode achterlichten
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(cx + 3 * scale, y - carH * 0.38, 7 * scale, 5 * scale);
+                ctx.fillRect(cx + carW - 10 * scale, y - carH * 0.38, 7 * scale, 5 * scale);
+            }
         }
 
-        const shakeX = isSlip ? (Math.random() - 0.5) * 10 : 0;
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 10;
+        // 5. Plotseling gevaar (pas zichtbaar zodra hazardActive = true, komt vanachter een geparkeerde auto!)
+        if (hazardActive) {
+            const prox = Math.max(0, Math.min(1, 1 - (hazDist / 13.5)));
+            const scale = 0.3 + Math.pow(prox, 1.7) * 1.75;
+            const baseY = horizonY + 30 + prox * 175;
+            const baseX = w * 0.58 + prox * 95;
+
+            // Geparkeerde auto waar het gevaar vandaan komt
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(baseX, baseY - 52 * scale, 110 * scale, 54 * scale);
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(baseX + 12 * scale, baseY - 46 * scale, 84 * scale, 20 * scale);
+
+            // Openslaand portier + overstekend persoon op het fietspad
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(baseX - 48 * scale, baseY - 44 * scale, 50 * scale, 40 * scale);
+            // Persoon naast het portier
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(baseX - 58 * scale, baseY - 52 * scale, 9 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(baseX - 66 * scale, baseY - 42 * scale, 16 * scale, 32 * scale);
+        }
+
+        // 6. Fatbike / e-bike stuur + remhendels onderin beeld (reageert op jouw duimen!)
+        const shakeX = isSlip ? (Math.random() - 0.5) * 14 : 0;
+        const diveY = (leftBrake || rightBrake) ? 8 : 0;
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(w * 0.22 + shakeX, h);
-        ctx.quadraticCurveTo(w * 0.5 + shakeX, h - 42, w * 0.78 + shakeX, h);
+        ctx.moveTo(w * 0.16 + shakeX, h + 6);
+        ctx.quadraticCurveTo(w * 0.5 + shakeX, h - 46 + diveY, w * 0.84 + shakeX, h + 6);
+        ctx.stroke();
+
+        // Remhendels links en rechts (kleuren rood op als je ze inknijpt)
+        ctx.strokeStyle = leftBrake ? '#ef4444' : '#94a3b8';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.25 + shakeX, h - 14 + diveY);
+        ctx.lineTo(w * 0.34 + shakeX, h - 22 + diveY + (leftBrake ? 6 : 0));
+        ctx.stroke();
+
+        ctx.strokeStyle = rightBrake ? '#ef4444' : '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.75 + shakeX, h - 14 + diveY);
+        ctx.lineTo(w * 0.66 + shakeX, h - 22 + diveY + (rightBrake ? 6 : 0));
         ctx.stroke();
     }
-            function loopSim(now) {
+
+    function loopSim(now) {
         const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
         lastFrameTime = now;
 
         if (leftBrake) leftHoldTime += dt;
         if (rightBrake) rightHoldTime += dt;
 
-        let decel = 0.3;
+        // Snelheid blijft 100% constant op 15, 25 of 38 km/u totdat je zelf remt!
+        let decel = 0;
         const slipEl = document.getElementById('hudSlip');
 
         if (leftBrake && rightBrake) {
-            if (leftHoldTime > 0.42 && rightHoldTime > 0.42) {
+            if (leftHoldTime > 0.36 && rightHoldTime > 0.36) {
                 slipFactor = 1;
-                decel = 2.6;
+                decel = 2.4; // Slippen = langere remweg!
                 slipEl.textContent = '⚠ SLIPPEN! Laat kort los (pompen)';
                 slipEl.style.color = '#f87171';
             } else {
                 slipFactor = 0;
-                decel = 6.8;
-                slipEl.textContent = '✓ Maximale remkracht!';
+                decel = 6.2; // Optimale remvertraging
+                slipEl.textContent = '✓ Goede remdruk!';
                 slipEl.style.color = '#4ade80';
             }
         } else if (leftBrake || rightBrake) {
             slipFactor = 0;
-            decel = 3.9;
-            slipEl.textContent = 'Remt (gebruik beide remmen)';
+            decel = 3.2; // Eén rem = halve remkracht
+            slipEl.textContent = 'Remt half (pak beide remmen)';
             slipEl.style.color = '#facc15';
         } else {
             slipFactor = 0;
-            decel = 0.3;
-            slipEl.textContent = 'Grip: OK';
+            decel = 0; // Geen automatische vertraging meer!
+            slipEl.textContent = 'Snelheid constant';
             slipEl.style.color = '#7dd3fc';
         }
 
@@ -343,8 +414,10 @@
         const speedMs = speedKmh / 3.6;
         distanceM += speedMs * dt;
 
+        // Gevaar duikt op na een willekeurige afstand (tussen 22 en 42 meter) op 13.5m voor je
         if (!hazardActive && distanceM >= hazardTriggerM) {
             hazardActive = true;
+            hazardDistanceM = 13.5;
             hazardAppearTime = now;
         }
 
@@ -355,8 +428,8 @@
         document.getElementById('hudSpeed').textContent = speedKmh.toFixed(1) + ' km/u';
         tekenNederlandseStraat(distanceM, hazardDistanceM, slipFactor > 0);
 
-        if (hazardActive && hazardDistanceM <= 0.6 && speedKmh > 2) {
-            if (navigator.vibrate) navigator.vibrate([180, 60, 260]);
+        if (hazardActive && hazardDistanceM <= 0.7 && speedKmh > 1.5) {
+            if (navigator.vibrate) navigator.vibrate([200, 60, 280]);
             toonBlackoutEindscherm(true);
             return;
         }
