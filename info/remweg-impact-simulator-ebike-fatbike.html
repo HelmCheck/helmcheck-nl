@@ -276,10 +276,13 @@
         const duikGraden = leftBrake ? (rightBrake ? 9 : 12) : (rightBrake ? 4 : 0);
         const duikY = leftBrake ? 16 : (rightBrake ? 6 : 0);
         const slipX = (slipFactor > 0) ? (Math.random() - 0.5) * 14 : 0;
-        const bobY = (speedKmh > 1) ? Math.sin(distanceM * 2.4) * 3 : 0;
+        const bobY = (speedKmh > 1) ? Math.sin(distanceM * 2.5) * 4 : 0;
 
+        // Snelheidsgevoel: de foto zoomt sneller en dieper in naarmate je harder fietst
         if (!hazardActive) {
-            const rijScale = 1.04 + ((distanceM % 8) / 8) * 0.05;
+            const loopAfstand = 12; // Elke 12 meter een diepe snelheidsgolf
+            const voortgang = (distanceM % loopAfstand) / loopAfstand;
+            const rijScale = 1.02 + voortgang * 0.28; 
             img1.style.transform = 'scale(' + rijScale.toFixed(3) + ') rotateX(' + duikGraden + 'deg) translateY(' + (duikY + bobY).toFixed(1) + 'px) translateX(' + slipX + 'px)';
         }
 
@@ -287,6 +290,8 @@
             hazardActive = true;
             hazardDistanceM = 12.0;
             hazardAppearTime = now;
+            img1.style.transition = 'opacity 0.2s ease-out';
+            img2.style.transition = 'opacity 0.2s ease-out';
             img1.style.opacity = '0';
             img2.style.opacity = '1';
             hazardMetersEl.style.display = 'block';
@@ -297,8 +302,9 @@
             const remAfstand = Math.max(0, hazardDistanceM);
             hazardMetersEl.textContent = '⚠ NOODSTOP! ' + remAfstand.toFixed(1) + ' meter';
 
+            // Diepe en krachtige naderingszoom richting het openslaande portier
             const nadering = Math.max(0, Math.min(1, 1 - (remAfstand / 12.0)));
-            const fotoScale = 1.04 + nadering * 0.24;
+            const fotoScale = 1.02 + Math.pow(nadering, 1.3) * 0.45;
             const tf = 'scale(' + fotoScale.toFixed(3) + ') rotateX(' + duikGraden + 'deg) translateY(' + duikY + 'px) translateX(' + slipX + 'px)';
 
             if (remAfstand > 3.8) {
@@ -306,6 +312,8 @@
                 img3.style.opacity = '0';
                 img2.style.transform = tf;
             } else {
+                img2.style.transition = 'opacity 0.15s ease-in';
+                img3.style.transition = 'opacity 0.15s ease-in';
                 img2.style.opacity = '0';
                 img3.style.opacity = '1';
                 img3.style.transform = tf;
