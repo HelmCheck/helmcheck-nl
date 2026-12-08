@@ -40,13 +40,11 @@
     </script>
     <style>
         .pov-box { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #090d16; box-shadow: 0 14px 34px rgba(15,23,42,0.28); user-select: none; -webkit-user-select: none; }
-        .video-stage { position: relative; width: 100%; height: 360px; overflow: hidden; perspective: 800px; background: #0f172a; }
-        #povVideo { width: 100%; height: 100%; object-fit: cover; transform-origin: center bottom; transition: transform 0.14s ease-out, filter 0.12s ease-out; }
-        .hazard-flash { display: none; position: absolute; inset: 0; background: radial-gradient(circle, rgba(220,38,38,0.18) 0%, rgba(15,23,42,0.75) 100%); z-index: 4; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; pointer-events: none; }
-        .hazard-badge { background: #dc2626; color: #ffffff; font-size: 20px; font-weight: 800; padding: 10px 20px; border-radius: 12px; border: 2px solid #fef08a; box-shadow: 0 8px 24px rgba(220,38,38,0.65); text-transform: uppercase; letter-spacing: 0.5px; }
-        .hazard-dist-bar { margin-top: 10px; background: rgba(15,23,42,0.9); color: #fef08a; font-size: 15px; font-weight: 800; padding: 6px 14px; border-radius: 999px; }
+        .photo-stage { position: relative; width: 100%; height: 360px; overflow: hidden; perspective: 800px; background: #0f172a; }
+        .pov-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: center bottom; transition: opacity 0.08s linear, transform 0.12s ease-out; }
         .hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; z-index: 5; }
-        .hud-pill { background: rgba(15,23,42,0.85); color: #ffffff; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; border: 1px solid rgba(255,255,255,0.18); }
+        .hud-pill { background: rgba(15,23,42,0.88); color: #ffffff; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; border: 1px solid rgba(255,255,255,0.2); }
+        .dist-banner { display: none; position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(220,38,38,0.95); color: #ffffff; font-size: 15px; font-weight: 800; padding: 6px 16px; border-radius: 999px; border: 2px solid #fef08a; z-index: 5; white-space: nowrap; }
         .brake-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; background: #0f172a; }
         .brake-btn { padding: 18px 10px; border-radius: 12px; border: 2px solid #334155; background: #1e293b; color: #f8fafc; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; transition: all 0.08s; }
         .brake-btn:active, .brake-btn.pressed { background: #dc2626; border-color: #f87171; transform: scale(0.97); }
@@ -81,7 +79,7 @@
     <main class="main-wrap">
         <div class="card" id="setupCard" style="border: 2px solid #0284c7; background: #f8fafc;">
             <h2 class="sec-title">Stel jouw rit in (je krijgt maar 1 poging)</h2>
-            <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">Zodra je start, rijd je met echt beeld over het fietspad. Duikt er plotseling gevaar op? Gebruik dan direct je <strong>linker- en rechterrem</strong> (tip: beide tegelijk vol inknijpen op nat asfalt laat je slippen — pompend remmen werkt beter).</p>
+            <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">Zodra je start, rijd je over het fietspad. Duikt er plotseling gevaar op? Gebruik dan direct je <strong>linker- en rechterrem</strong> (tip: beide tegelijk vol inknijpen op nat asfalt laat je slippen — pompend remmen werkt beter).</p>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
                 <div>
@@ -109,12 +107,11 @@
                 <span class="hud-pill" id="hudSpeed">25.0 km/u</span>
                 <span class="hud-pill" id="hudSlip" style="color: #7dd3fc;">Snelheid constant</span>
             </div>
-            <div class="video-stage">
-                <video id="povVideo" src="/Fietspad.pov.mp4" playsinline muted loop preload="auto"></video>
-                <div class="hazard-flash" id="hazardOverlay">
-                    <div class="hazard-badge">⚠ NOODSTOP! PORTIER SLAAT OPEN</div>
-                    <div class="hazard-dist-bar" id="hazardMeters">Afstand: 13.5 meter</div>
-                </div>
+            <div class="photo-stage">
+                <img id="imgFase1" class="pov-img" src="/rit-1.jpg" alt="Fietsen op het fietspad" style="opacity: 1; z-index: 1;">
+                <img id="imgFase2" class="pov-img" src="/rit-2.jpg" alt="Autodeur slaat open" style="opacity: 0; z-index: 2;">
+                <img id="imgFase3" class="pov-img" src="/rit-3.jpg" alt="Vlak voor impact" style="opacity: 0; z-index: 3;">
+                <div class="dist-banner" id="hazardMeters">⚠ NOODSTOP! 13.5 meter</div>
             </div>
             <div class="brake-controls">
                 <button type="button" class="brake-btn" id="btnLeft">⬅ Linkerrem (Voor)<br><span style="font-size:11px;font-weight:400;color:#cbd5e1;">Voorover duiken / pomp</span></button>
@@ -151,15 +148,16 @@
     let startSpeed = 25;
     let distanceM = 0;
     let hazardTriggerM = 28;
-    let hazardDistanceM = 13.5;
+    let hazardDistanceM = 12.0;
     let hazardActive = false;
     let hazardAppearTime = 0;
     let firstBrakeReactionMs = null;
     let lastFrameTime = 0;
     let slipFactor = 0;
 
-    const videoEl = document.getElementById('povVideo');
-    const hazardOverlay = document.getElementById('hazardOverlay');
+    const img1 = document.getElementById('imgFase1');
+    const img2 = document.getElementById('imgFase2');
+    const img3 = document.getElementById('imgFase3');
     const hazardMetersEl = document.getElementById('hazardMeters');
 
     function bindBrakeBtn(id, side) {
@@ -213,8 +211,8 @@
 
         speedKmh = startSpeed;
         distanceM = 0;
-        hazardTriggerM = 22 + Math.random() * 20;
-        hazardDistanceM = 13.5;
+        hazardTriggerM = 18 + Math.random() * 18;
+        hazardDistanceM = 12.0;
         hazardActive = false;
         firstBrakeReactionMs = null;
         leftBrake = false;
@@ -223,12 +221,10 @@
         rightHoldTime = 0;
         slipFactor = 0;
 
-        hazardOverlay.style.display = 'none';
-        videoEl.style.transform = 'scale(1.04) rotateX(0deg) translateY(0px)';
-        videoEl.style.filter = 'none';
-        videoEl.currentTime = 0;
-        videoEl.playbackRate = startSpeed / 25;
-        videoEl.play().catch(() => {});
+        img1.style.opacity = '1';
+        img2.style.opacity = '0';
+        img3.style.opacity = '0';
+        hazardMetersEl.style.display = 'none';
 
         document.getElementById('setupCard').style.display = 'none';
         document.getElementById('blackoutResult').style.display = 'none';
@@ -252,12 +248,12 @@
         if (leftBrake && rightBrake) {
             if (leftHoldTime > 0.36 && rightHoldTime > 0.36) {
                 slipFactor = 1;
-                decel = 2.4;
+                decel = 2.3;
                 slipEl.textContent = '⚠ SLIPPEN! Laat kort los (pompen)';
                 slipEl.style.color = '#f87171';
             } else {
                 slipFactor = 0;
-                decel = 6.2;
+                decel = 6.4;
                 slipEl.textContent = '✓ Goede remdruk!';
                 slipEl.style.color = '#4ade80';
             }
@@ -277,35 +273,54 @@
         const speedMs = speedKmh / 3.6;
         distanceM += speedMs * dt;
 
-        videoEl.playbackRate = Math.max(0.1, speedKmh / 25);
-        const duikGraden = leftBrake ? (rightBrake ? 9 : 11) : (rightBrake ? 4 : 0);
-        const duikY = leftBrake ? 14 : (rightBrake ? 6 : 0);
-        const slipX = (slipFactor > 0) ? (Math.random() - 0.5) * 12 : 0;
-        videoEl.style.transform = 'scale(1.08) rotateX(' + duikGraden + 'deg) translateY(' + duikY + 'px) translateX(' + slipX + 'px)';
+        const duikGraden = leftBrake ? (rightBrake ? 9 : 12) : (rightBrake ? 4 : 0);
+        const duikY = leftBrake ? 16 : (rightBrake ? 6 : 0);
+        const slipX = (slipFactor > 0) ? (Math.random() - 0.5) * 14 : 0;
+        const bobY = (speedKmh > 1) ? Math.sin(distanceM * 2.4) * 3 : 0;
+
+        if (!hazardActive) {
+            const rijScale = 1.04 + ((distanceM % 8) / 8) * 0.05;
+            img1.style.transform = 'scale(' + rijScale.toFixed(3) + ') rotateX(' + duikGraden + 'deg) translateY(' + (duikY + bobY).toFixed(1) + 'px) translateX(' + slipX + 'px)';
+        }
 
         if (!hazardActive && distanceM >= hazardTriggerM) {
             hazardActive = true;
-            hazardDistanceM = 13.5;
+            hazardDistanceM = 12.0;
             hazardAppearTime = now;
-            hazardOverlay.style.display = 'flex';
+            img1.style.opacity = '0';
+            img2.style.opacity = '1';
+            hazardMetersEl.style.display = 'block';
         }
 
         if (hazardActive) {
             hazardDistanceM -= speedMs * dt;
-            hazardMetersEl.textContent = 'Afstand tot portier: ' + Math.max(0, hazardDistanceM).toFixed(1) + ' meter';
+            const remAfstand = Math.max(0, hazardDistanceM);
+            hazardMetersEl.textContent = '⚠ NOODSTOP! ' + remAfstand.toFixed(1) + ' meter';
+
+            const nadering = Math.max(0, Math.min(1, 1 - (remAfstand / 12.0)));
+            const fotoScale = 1.04 + nadering * 0.24;
+            const tf = 'scale(' + fotoScale.toFixed(3) + ') rotateX(' + duikGraden + 'deg) translateY(' + duikY + 'px) translateX(' + slipX + 'px)';
+
+            if (remAfstand > 3.8) {
+                img2.style.opacity = '1';
+                img3.style.opacity = '0';
+                img2.style.transform = tf;
+            } else {
+                img2.style.opacity = '0';
+                img3.style.opacity = '1';
+                img3.style.transform = tf;
+            }
         }
 
         document.getElementById('hudSpeed').textContent = speedKmh.toFixed(1) + ' km/u';
 
-        if (hazardActive && hazardDistanceM <= 0.7 && speedKmh > 1.5) {
-            videoEl.pause();
+        if (hazardActive && hazardDistanceM <= 0.6 && speedKmh > 1.5) {
             if (navigator.vibrate) navigator.vibrate([200, 60, 280]);
             toonBlackoutEindscherm(true);
             return;
         }
 
         if (hazardActive && speedKmh <= 0.5) {
-            videoEl.pause();
             toonBlackoutEindscherm(false);
             return;
         }
