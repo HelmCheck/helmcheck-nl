@@ -142,13 +142,14 @@
                                 <option value="passagier">Passagier (bijv. achterop of in de bakfiets)</option>
                             </select>
                         </div>
-                        <div>
-                            <label for="leeftijdSelect">3. Wat is jouw leeftijd (van degene op het voertuig)?</label>
-                            <select id="leeftijdSelect">
+                            <div>
+                                <label for="leeftijdSelect">3. Wat is jouw leeftijd (van degene op het voertuig)?</label>
+                                <select id="leeftijdSelect">
                                 <option value="18plus">18 jaar of ouder</option>
-                                <option value="onder18">Jonger dan 18 jaar</option>
-                            </select>
-                        </div>
+                                <option value="14tot18">14 t/m 17 jaar</option>
+                                <option value="onder14">Jonger dan 14 jaar</option>
+                                </select>
+                            </div>
                     </div>
                     <div class="row form-group">
                         <div>
@@ -272,6 +273,8 @@
             const titel = document.getElementById('resTitel');
             const tekst = document.getElementById('resTekst');
 
+            const isOnder18 = (l === 'onder14' || l === '14tot18');
+
             if (t === 'gewonefiets') {
                 box.className = 'result res-groen';
                 titel.innerText = 'Geen helmplicht (ook niet in het wetsvoorstel voor 2027)';
@@ -287,11 +290,18 @@
                     ? ' Let op: een opgevoerde bakfiets of bakfiets met zelfstandige gashendel (> 6 km/u) is niet toegestaan op de openbare weg zonder RDW-goedkeuring, kenteken en bromfietsverzekering.'
                     : '';
                 tekst.innerText = 'Door een zelfstandige gashendel (> 6 km/u) of trapondersteuning boven 25 km/u ziet de wet dit voertuig nu al als een ongeregistreerde bromfiets. Een goedgekeurde bromfietshelm of speedpedelec-helm (NTA 8776) is verplicht (boete: € 130,-) en je riskeert inbeslagname én het vervallen van je verzekering.' + bakWaarschuwing;
-            } else if (t === 'cargobike' && r === 'bestuurder' && l === 'onder18') {
+            } else if (t === 'cargobike' && r === 'bestuurder' && isOnder18) {
                 box.className = 'result res-rood';
                 titel.innerText = 'Let op: minimumleeftijd gaat naar 18 jaar (wetsvoorstel 2027)';
                 tekst.innerText = 'In het wetsvoorstel van het kabinet (beoogd per 1 september 2027) gaat de minimumleeftijd voor bestuurders van zware elektrische bakfietsen (cargobikes) omhoog van 16 naar 18 jaar. Daarnaast geldt in dat voorstel een helmplicht voor iedereen onder de 18 jaar op lichte elektrische voertuigen.';
-            } else if (l === 'onder18') {
+            } else if (t === 'fatbike' && l === 'onder14') {
+                box.className = 'result res-oranje';
+                titel.innerText = 'Nu (2026) toegestaan zonder helm — Let op voorgenomen minimumleeftijd (14 jaar)';
+                const rolFatbike = (r === 'passagier')
+                    ? 'Ook voor passagiers onder de 18 jaar geldt in het wetsvoorstel van het kabinet (beoogd 1 september 2027) een helmplicht (EN 1078).'
+                    : 'Daarnaast heeft het kabinet op 4 december 2026 besloten een wetsvoorstel uit te werken voor een aparte fatbike-categorie met een minimumleeftijd van 14 jaar (beoogde ingangsdatum 1 september 2027). Als de Tweede en Eerste Kamer hiermee instemmen, mag iemand onder de 14 jaar vanaf die datum niet meer op een fatbike rijden. Op een standaard e-bike komt géén minimumleeftijd van 14 jaar (wel een helmplicht).';
+                tekst.innerText = 'Op dit moment (2026) mag een kind onder de 14 jaar nog zonder helm op een legale fatbike (tot 25 km/u) rijden. ' + rolFatbike;
+            } else if (isOnder18) {
                 box.className = 'result res-oranje';
                 titel.innerText = 'Nu nog niet verplicht, wel in het wetsvoorstel voor 2027';
                 const uitzonderingTekst = (t === 'bakfiets' && r === 'passagier')
@@ -299,7 +309,7 @@
                     : '';
                 const rolTekst = (r === 'passagier')
                     ? 'Ook als passagier (bijvoorbeeld achterop een e-bike of in een reguliere elektrische bakfiets) word je in het voorstel verplicht een helm (EN 1078) te dragen.' + uitzonderingTekst
-                    : 'Dit geldt in het voorstel voor bestuurders van e-bikes, fatbikes, elektrische bakfietsen, e-steps en Segways.';
+                    : 'Dit geldt in het voorstel voor bestuurders van e-bikes, fatbikes (vanaf 14 jaar), elektrische bakfietsen, e-steps en Segways.';
                 tekst.innerText = 'Op dit moment (2026) is een helm op dit voertuig tot 25 km/u nog niet verplicht. Het kabinet heeft wel een wetsvoorstel naar de Tweede Kamer gestuurd met als beoogde ingangsdatum 1 september 2027 voor iedereen onder de 18 jaar. ' + rolTekst;
             } else {
                 box.className = 'result res-groen';
@@ -329,7 +339,10 @@
                     typeEl.value = p.get('t');
                 }
                 if (p.has('r')) document.getElementById('rolSelect').value = p.get('r');
-                if (p.has('l')) document.getElementById('leeftijdSelect').value = p.get('l');
+                if (p.has('l')) {
+                    const lVal = p.get('l') === 'onder18' ? '14tot18' : p.get('l');
+                    document.getElementById('leeftijdSelect').value = lVal;
+                }
                 if (p.has('g')) document.getElementById('gasSelect').value = p.get('g');
                 if (p.has('s')) document.getElementById('snelheidSelect').value = p.get('s');
                 openCheck();
@@ -339,6 +352,7 @@
                 checkHelm();
             }
         }
+    </script>
 
         const SB_URL = 'https://abotommlvkzppelwmulh.supabase.co';
         const SB_ANON = 'sb_publishable_KeNt2TDS7QKLGoELo1XeIA_07PO6BOn';
