@@ -41,3 +41,4 @@
 - [Opgevoerde fatbike checken: GPS-snelheidsmeter & Ouder-check](https://helmcheck.nl/info/opgevoerde-fatbike-herkennen-snelheid-check.html)
 - [Veilig Verkeer Nederland (VVN) over de helmplicht 2027](https://helmcheck.nl/info/interview-vvn-helmplicht-jongeren-2027.html)
 - [Interactieve Kaart: Lokale regels & controles per gemeente](https://helmcheck.nl/info/lokale-regels-fatbike-ebike-kaart.html)
+- [Fatbike Aankoop- & Legaliteitscheck] (https://helmcheck.nl/info/fatbike-kopen-legaliteit-check.html): Interactieve 5-stappen controle voor ouders en kopers om te checken of een nieuwe of tweedehands fatbike straatlegaal is (250W limiet, 6 km/u loophulp, 25 km/u P08-limiet, boeterisico € 320,- + € 130,- en het kabinetsplan voor een minimumleeftijd van 14 jaar).
