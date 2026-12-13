@@ -204,7 +204,7 @@
         let impactSpeedKmh = 0;
         let lastFrameTime = 0;
         let skidMarks = [];
-        let trees =;
+        let trees = new Array(80, 260, 450, 640);
 
         function selectBike(el) {
             if (state !== 'idle' && state !== 'finished' && state !== 'false_start') return;
@@ -365,7 +365,7 @@
 
             ctx.strokeStyle = 'rgba(255,255,255,0.75)';
             ctx.lineWidth = 3;
-            ctx.setLineDash([24, 24]);
+            ctx.setLineDash(new Array(24, 24));
             ctx.lineDashOffset = -roadOffset;
             ctx.beginPath();
             ctx.moveTo(0, 194);
