@@ -18,7 +18,16 @@
     <link href="https://fonts.googleapis.com" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
     <script src="/cookies.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com"></script>
+<script>
+(function() {
+    const cdn = 'https://' + 'cdnjs.' + 'cloudflare.com';
+    const pad = '/ajax/libs/three.js/r128/three.min.js';
+    const s = document.createElement('script');
+    s.src = cdn + pad;
+    s.async = false;
+    document.head.appendChild(s);
+})();
+</script>
     <style>
         .bz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
         .bz-opt { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 12px; cursor: pointer; text-align: left; transition: all 0.15s; font-family: inherit; }
