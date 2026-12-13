@@ -19,12 +19,17 @@
     <link rel="stylesheet" href="/style.css">
     <script src="/cookies.js" defer></script>
 <script>
+window.startBrakeZone3D = function() {};
 (function() {
     const cdn = 'https://' + 'cdnjs.' + 'cloudflare.com';
     const pad = '/ajax/libs/three.js/r128/three.min.js';
     const s = document.createElement('script');
     s.src = cdn + pad;
-    s.async = false;
+    s.onload = function() {
+        if (typeof initBrakeZoneEngine === 'function') {
+            initBrakeZoneEngine();
+        }
+    };
     document.head.appendChild(s);
 })();
 </script>
