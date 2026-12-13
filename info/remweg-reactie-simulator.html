@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrakeZone: Remweg &amp; Reactietijd Simulator (25 vs. 38 km/u) – Helmcheck.nl</title>
+    <meta name="description" content="Test jouw echte reactietijd en remweg op een stadsfiets (18 km/u), legale e-bike/fatbike (25 km/u) of opgevoerde fatbike (38 km/u) in deze interactieve 60fps verkeerssimulator.">
+    <link rel="canonical" href="https://helmcheck.nl/info/remweg-reactie-simulator.html">
+    <meta property="og:title" content="BrakeZone: Hoe snel sta jij stil op een e-bike of fatbike?">
+    <meta property="og:description" content="Test je echte reactietijd en zie direct het schokkende verschil tussen 25 km/u en een opgevoerde fatbike (38 km/u).">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helmcheck.nl/info/remweg-reactie-simulator.html">
+    <meta property="og:image" content="https://helmcheck.nl/logo.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/cookies.js" defer></script>
+    <style>
+        .bz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+        .bz-opt { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 12px; cursor: pointer; text-align: left; transition: all 0.15s; font-family: inherit; }
+        .bz-opt:hover { border-color: #94a3b8; }
+        .bz-opt.active { border-color: #0284c7; background: #f0f9ff; box-shadow: 0 4px 12px rgba(2,132,199,0.12); }
+        .bz-opt-title { font-weight: 800; font-size: 14px; color: #0f172a; display: block; }
+        .bz-opt-sub { font-size: 12px; color: #475569; margin-top: 2px; display: block; }
+        .bz-canvas-wrap { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid #0f172a; background: #1e293b; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        #bzCanvas { display: block; width: 100%; height: 290px; }
+        .bz-action-btn { width: 100%; padding: 18px 20px; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 12px; transition: transform 0.08s, background 0.15s; font-family: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        .bz-action-btn:active { transform: scale(0.985); }
+        .bz-btn-start { background: #0284c7; color: #ffffff; }
+        .bz-btn-ride { background: #16a34a; color: #ffffff; box-shadow: 0 6px 20px rgba(22,163,74,0.35); }
+        .bz-btn-brake { background: #dc2626; color: #ffffff; box-shadow: 0 6px 20px rgba(220,38,38,0.45); }
+        .bz-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+        .bz-stat-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; }
+        .bz-stat-val { font-size: 20px; font-weight: 800; color: #0f172a; display: block; }
+        .bz-stat-lbl { font-size: 12px; color: #64748b; font-weight: 600; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": ["WebApplication", "VideoGame"],
+          "name": "BrakeZone: Remweg & Reactietijd Simulator",
+          "url": "https://helmcheck.nl/info/remweg-reactie-simulator.html",
+          "applicationCategory": "GameApplication",
+          "genre": "Educational Traffic Simulation",
+          "operatingSystem": "Web",
+          "description": "Interactieve 60fps verkeers- en remwegsimulator waarmee jongeren, ouders en scholen het echte verschil ervaren tussen 18 km/u, 25 km/u en een opgevoerde fatbike (38 km/u).",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://helmcheck.nl/" },
+            { "@type": "ListItem", "position": 2, "name": "Kennisbank", "item": "https://helmcheck.nl/info/index.html" },
+            { "@type": "ListItem", "position": 3, "name": "Remweg & Reactietijd Simulator", "item": "https://helmcheck.nl/info/remweg-reactie-simulator.html" }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <div class="nav-left">
+                <a href="/index.html" class="logo">
+                    <img src="/logo.png" alt="Helmcheck.nl logo" class="logo-img">
+                </a>
+                <nav class="menu">
+                    <a href="/index.html">Helmcheck</a>
+                    <a href="/index.html#nieuws">Laatste nieuws</a>
+                    <a href="/wetgeving.html">Wetgeving &amp; Boetes</a>
+                    <a href="/info/index.html" class="active">Kennisbank</a>
+                    <a href="/helmen.html">Keurmerken &amp; Helmen</a>
+                </nav>
+            </div>
+            <span class="badge">✓ Richtlijnen 2026 / 2027</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>BrakeZone: Test jouw echte reactietijd &amp; remweg</h1>
+        <p>Ervaar zelf het schokkende verschil tussen een stadsfiets (18 km/u), een legale e-bike/fatbike (25 km/u) en een opgevoerde fatbike (38 km/u).</p>
+    </section>
+
+    <main class="main-wrap">
+        <div class="card">
+            <h2 class="sec-title" style="margin-bottom:6px;">1. Kies jouw fiets &amp; wegdek</h2>
+            <p style="font-size:14px; color:#475569; margin-bottom:12px;">Selecteer een voertuig en weertype en start direct de remtest:</p>
+
+            <div class="bz-grid" id="bikeChoice">
+                <button type="button" class="bz-opt" data-speed="18" data-name="Stadsfiets (18 km/u)" onclick="selectBike(this)">
+                    <span class="bz-opt-title">🚲 Stadsfiets</span>
+                    <span class="bz-opt-sub">18 km/u • Licht gewicht</span>
+                </button>
+                <button type="button" class="bz-opt active" data-speed="25" data-name="Legale E-bike / Fatbike (25 km/u)" onclick="selectBike(this)">
+                    <span class="bz-opt-title">⚡ Legale E-bike / Fatbike</span>
+                    <span class="bz-opt-sub">25 km/u • Standaard EU</span>
+                </button>
+                <button type="button" class="bz-opt" data-speed="38" data-name="Opgevoerde Fatbike (38 km/u)" onclick="selectBike(this)">
+                    <span class="bz-opt-title">🚨 Opgevoerde Fatbike</span>
+                    <span class="bz-opt-sub">38 km/u • Zwaar + illegaal</span>
+                </button>
+            </div>
+
+            <div class="bz-grid" id="weatherChoice" style="margin-bottom:16px;">
+                <button type="button" class="bz-opt active" data-decel="6.5" data-wname="Droog asfalt" onclick="selectWeather(this)">
+                    <span class="bz-opt-title">☀️ Droog asfalt</span>
+                    <span class="bz-opt-sub">Optimale grip</span>
+                </button>
+                <button type="button" class="bz-opt" data-decel="4.2" data-wname="Nat wegdek" onclick="selectWeather(this)">
+                    <span class="bz-opt-title">🌧️ Nat wegdek / klinkers</span>
+                    <span class="bz-opt-sub">Langere remweg</span>
+                </button>
+            </div>
+
+            <div class="bz-canvas-wrap">
+                <canvas id="bzCanvas" width="760" height="290"></canvas>
+            </div>
+
+            <button type="button" id="bzMainBtn" class="bz-action-btn bz-btn-start">START DE RIT (Houd vast of tik om te rijden) →</button>
+                        <div id="bzResultBox" class="result" style="margin-top:16px;">
+                <h2 id="bzResTitle" style="margin-bottom:6px;"></h2>
+                <p id="bzResSub" style="font-size:15px; margin-bottom:10px;"></p>
+
+                <div class="bz-stats">
+                    <div class="bz-stat-box">
+                        <span class="bz-stat-val" id="statReact">-</span>
+                        <span class="bz-stat-lbl">Jouw reactietijd</span>
+                    </div>
+                    <div class="bz-stat-box">
+                        <span class="bz-stat-val" id="statTotal">-</span>
+                        <span class="bz-stat-lbl">Totale stopafstand</span>
+                    </div>
+                    <div class="bz-stat-box">
+                        <span class="bz-stat-val" id="statImpact">-</span>
+                        <span class="bz-stat-lbl">Botsingssnelheid</span>
+                    </div>
+                </div>
+
+                <div id="bzGhostBox" style="background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #16a34a; border-radius:8px; padding:12px 14px; font-size:14px; color:#1e293b; margin-bottom:12px; display:none;"></div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+                    <a id="bzWaShare" href="#" target="_blank" rel="noopener" style="flex:1; min-width:220px; display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#25D366; color:#ffffff; font-weight:800; padding:12px 16px; border-radius:10px; text-decoration:none; font-size:14px;">
+                        <span>Daag vrienden of ouders uit via WhatsApp</span>
+                    </a>
+                    <button type="button" onclick="resetGame()" style="flex:1; min-width:180px; background:#0f172a; color:#ffffff; border:none; font-weight:700; padding:12px 16px; border-radius:10px; cursor:pointer; font-size:14px; font-family:inherit;">
+                        ↻ Nog een keer proberen
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="sec-title">Waarom stijgt je remweg zo extreem bij een opgevoerde fatbike?</h2>
+            <p style="font-size:15px; color:#475569; margin-bottom:12px;">Veel jongeren en ouders denken dat 38 km/u maar "een klein beetje" sneller is dan de wettelijke limiet van 25 km/u. In de natuurkunde werkt dat helaas anders: je remenergie stijgt met het <strong>kwadraat van de snelheid</strong>.</p>
+            <ul class="info-list">
+                <li><strong>Reactie-afstand (de verloren meters):</strong> Een gemiddelde fietser heeft 0,45 tot 0,80 seconden nodig om te schrikken en de remhendels in te knijpen. Bij 25 km/u leg je in 0,6 seconde al <strong>4,2 meter</strong> af voordat je remt; bij 38 km/u schiet je al <strong>6,3 meter</strong> door zonder te vertragen.</li>
+                <li><strong>Remweg op het asfalt:</strong> Daarna moeten je remmen al die bewegingsenergie wegwerken. Bij 38 km/u heb je ruim <strong>2,3 keer zoveel remenergie</strong> nodig als bij 25 km/u — en op natte klinkers of met een zware fatbike (30–35 kg) nog veel meer.</li>
+                <li><strong>Bescherming van een helm (EN 1078):</strong> Volgens onderzoek van VeiligheidNL en SWOV verlaagt een goedgekeurde fietshelm het risico op ernstig hersenletsel met ruim <strong>60%</strong>, zelfs bij lagere snelheden.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2 class="sec-title">Meer tools &amp; uitleg op Helmcheck.nl</h2>
+            <ul class="info-list" style="margin-bottom:0;">
+                <li><a href="/info/fatbike-kopen-legaliteit-check.html" style="color:#0284c7; font-weight:700; text-decoration:none;">Fatbike Aankoop- &amp; Legaliteitscheck: Mag deze fatbike de weg op? →</a></li>
+                <li><a href="/info/opgevoerde-fatbike-herkennen-snelheid-check.html" style="color:#0284c7; font-weight:700; text-decoration:none;">GPS-snelheidsmeter &amp; Ouder-check: Controleer de echte topsnelheid →</a></li>
+                <li><a href="/info/interview-veiligheidnl-cijfers-hersenletsel-ebike-fatbike.html" style="color:#0284c7; font-weight:700; text-decoration:none;">VeiligheidNL: "Hersenletsel onder jonge e-bikers en fatbikers vervijfvoudigd" →</a></li>
+                <li><a href="/helmen.html" style="color:#0284c7; font-weight:700; text-decoration:none;">Helmmaat &amp; Keurmerk Calculator: Kies de juiste maat en EN 1078-norm →</a></li>
+            </ul>
+        </div>
+    </main>
+        <footer>
+        &copy; 2026 Helmcheck.nl &ndash; Onafhankelijk informatieplatform voor elektrische tweewielers. | <a href="/privacy-en-disclaimer.html" style="color:#64748b; text-decoration:underline;">Privacy, Cookies &amp; Disclaimer</a> | <a href="#" onclick="CookieConsent.showPreferences(); return false;" style="color:#64748b; text-decoration:underline;">Cookie-instellingen</a>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('bzCanvas');
+        const ctx = canvas.getContext('2d');
+        const mainBtn = document.getElementById('bzMainBtn');
+
+        let selectedSpeed = 25;
+        let selectedBikeName = 'Legale E-bike / Fatbike (25 km/u)';
+        let selectedDecel = 6.5;
+        let selectedWeather = 'Droog asfalt';
+
+        let state = 'idle'; // idle | accelerating | cruising | hazard | braking | finished | false_start
+        let currentSpeed = 0;
+        let roadOffset = 0;
+        let hazardAppearTime = 0;
+        let triggerDelay = 0;
+        let stateStartTime = 0;
+        let reactionMs = 0;
+        let reactionDist = 0;
+        let brakeDist = 0;
+        let totalStopDist = 0;
+        let obstacleDist = 11.5;
+        let playerProgressDist = 0;
+        let impactSpeedKmh = 0;
+        let lastFrameTime = 0;
+        let skidMarks = [];
+        let trees =;
+
+        function selectBike(el) {
+            if (state !== 'idle' && state !== 'finished' && state !== 'false_start') return;
+            document.querySelectorAll('#bikeChoice .bz-opt').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            selectedSpeed = parseFloat(el.getAttribute('data-speed'));
+            selectedBikeName = el.getAttribute('data-name');
+            resetGame();
+        }
+
+        function selectWeather(el) {
+            if (state !== 'idle' && state !== 'finished' && state !== 'false_start') return;
+            document.querySelectorAll('#weatherChoice .bz-opt').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            selectedDecel = parseFloat(el.getAttribute('data-decel'));
+            selectedWeather = el.getAttribute('data-wname');
+            resetGame();
+        }
+
+        function resetGame() {
+            state = 'idle';
+            currentSpeed = 0;
+            playerProgressDist = 0;
+            skidMarks = [];
+            document.getElementById('bzResultBox').style.display = 'none';
+            mainBtn.className = 'bz-action-btn bz-btn-start';
+            mainBtn.innerText = 'START DE RIT (Tik om te rijden) →';
+        }
+
+        function handleAction() {
+            const now = performance.now();
+            if (state === 'idle' || state === 'finished' || state === 'false_start') {
+                document.getElementById('bzResultBox').style.display = 'none';
+                state = 'accelerating';
+                currentSpeed = 5;
+                playerProgressDist = 0;
+                skidMarks = [];
+                stateStartTime = now;
+                triggerDelay = 2400 + Math.random() * 2800;
+                mainBtn.className = 'bz-action-btn bz-btn-ride';
+                mainBtn.innerText = '👀 LET OP DE WEG... (Tik hier zodra je gevaar ziet!)';
+            } else if (state === 'accelerating' || state === 'cruising') {
+                state = 'false_start';
+                currentSpeed = 0;
+                mainBtn.className = 'bz-action-btn bz-btn-start';
+                mainBtn.innerText = '⚠️ TE VROEG GEREMD! Tik om opnieuw te starten →';
+            } else if (state === 'hazard') {
+                reactionMs = Math.round(now - hazardAppearTime);
+                const vMs = selectedSpeed / 3.6;
+                reactionDist = vMs * (reactionMs / 1000);
+                const effectiveDecel = (selectedSpeed > 30) ? selectedDecel * 0.88 : selectedDecel;
+                brakeDist = (vMs * vMs) / (2 * effectiveDecel);
+                totalStopDist = reactionDist + brakeDist;
+
+                if (totalStopDist > obstacleDist) {
+                    const remainingDist = obstacleDist - reactionDist;
+                    if (remainingDist <= 0) {
+                        impactSpeedKmh = selectedSpeed;
+                    } else {
+                        const vImpactMs = Math.sqrt(Math.max(0, (vMs * vMs) - 2 * effectiveDecel * remainingDist));
+                        impactSpeedKmh = Math.round(vImpactMs * 3.6);
+                    }
+                } else {
+                    impactSpeedKmh = 0;
+                }
+
+                state = 'braking';
+                mainBtn.className = 'bz-action-btn bz-btn-brake';
+                mainBtn.innerText = '🛑 AAN HET REMMEN...';
+            }
+        }
+              mainBtn.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            handleAction();
+        });
+
+        canvas.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            if (state === 'accelerating' || state === 'cruising' || state === 'hazard') {
+                handleAction();
+            }
+        });
+
+        function showResults() {
+            const box = document.getElementById('bzResultBox');
+            const title = document.getElementById('bzResTitle');
+            const sub = document.getElementById('bzResSub');
+            const ghostBox = document.getElementById('bzGhostBox');
+
+            document.getElementById('statReact').innerText = (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec';
+            document.getElementById('statTotal').innerText = totalStopDist.toFixed(1).replace('.', ',') + ' m';
+            document.getElementById('statImpact').innerText = impactSpeedKmh > 0 ? impactSpeedKmh + ' km/u' : '0 km/u (Veilig!)';
+
+            const v25 = 25 / 3.6;
+            const stop25 = (v25 * (reactionMs / 1000)) + ((v25 * v25) / (2 * selectedDecel));
+
+            if (impactSpeedKmh > 0) {
+                box.className = 'result res-rood';
+                title.innerText = '💥 BOTSING! Je raakte de autodeur met ' + impactSpeedKmh + ' km/u';
+                sub.innerText = 'Ondanks jouw reactietijd van ' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec had je ' + totalStopDist.toFixed(1).replace('.', ',') + ' meter nodig op ' + selectedWeather.toLowerCase() + ', terwijl het gevaar op ' + obstacleDist.toFixed(1).replace('.', ',') + ' meter opdook.';
+
+                if (selectedSpeed > 25 && stop25 <= obstacleDist) {
+                    const marge = (obstacleDist - stop25).toFixed(1).replace('.', ',');
+                    ghostBox.style.display = 'block';
+                    ghostBox.innerHTML = '<strong>🟢 Vergelijking met een legale e-bike/fatbike (25 km/u):</strong> Met jouw eigen reactietijd had je op een legale fiets van 25 km/u <strong>' + stop25.toFixed(1).replace('.', ',') + ' meter</strong> nodig gehad en was je <strong>' + marge + ' meter vóór de autodeur</strong> veilig tot stilstand gekomen!';
+                } else if (selectedSpeed > 25) {
+                    ghostBox.style.display = 'block';
+                    ghostBox.innerHTML = '<strong>🟢 Vergelijking met 25 km/u:</strong> Op een legale fiets van 25 km/u was je totale stopafstand <strong>' + stop25.toFixed(1).replace('.', ',') + ' meter</strong> geweest — dat scheelt <strong>' + (totalStopDist - stop25).toFixed(1).replace('.', ',') + ' meter</strong> remweg!';
+                } else {
+                    ghostBox.style.display = 'block';
+                    ghostBox.innerHTML = '<strong>🪖 Verschil van een fietshelm (EN 1078):</strong> Bij een botsing met ' + impactSpeedKmh + ' km/u verlaagt een goed afgestelde fietshelm de kans op ernstig hersenletsel met ruim <strong>60%</strong>.';
+                }
+            } else {
+                box.className = 'result res-groen';
+                const over = (obstacleDist - totalStopDist).toFixed(1).replace('.', ',');
+                title.innerText = '✅ OP TIJD STIL! Je had nog ' + over + ' meter over';
+                sub.innerText = 'Scherp gereageerd in ' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec! Jouw totale stopafstand op ' + selectedWeather.toLowerCase() + ' was ' + totalStopDist.toFixed(1).replace('.', ',') + ' meter.';
+                ghostBox.style.display = 'none';
+            }
+
+            const shareUrl = 'https://helmcheck.nl/info/remweg-reactie-simulator.html';
+            const shareText = impactSpeedKmh > 0
+                ? '🚨 *BrakeZone Remweg-Test*\n\nIk reageerde in *' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec* op een *' + selectedBikeName + '* (' + selectedWeather + '), maar knalde alsnog met *' + impactSpeedKmh + ' km/u* op een autodeur (remweg: ' + totalStopDist.toFixed(1).replace('.', ',') + ' m)!\n\nKun jij sneller remmen? Test het zelf:\n' + shareUrl
+                : '🚲 *BrakeZone Remweg-Test*\n\nIk reageerde in *' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec* op een *' + selectedBikeName + '* (' + selectedWeather + ') en stond op tijd stil (' + totalStopDist.toFixed(1).replace('.', ',') + ' m)!\n\nTest jouw reactietijd hier:\n' + shareUrl;
+
+            const waBase = 'https://' + 'https://api.whatsapp.com' + '/send?text=';
+            document.getElementById('bzWaShare').href = waBase + encodeURIComponent(shareText);
+
+            mainBtn.className = 'bz-action-btn bz-btn-start';
+            mainBtn.innerText = '↻ TEST NU EEN ANDERE SNELHEID OF WEERTYPE';
+            box.style.display = 'block';
+        }
+              function drawScene(now) {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const isWet = selectedWeather.includes('Nat');
+            ctx.fillStyle = isWet ? '#475569' : '#bae6fd';
+            ctx.fillRect(0, 0, w, 120);
+
+            ctx.fillStyle = isWet ? '#334155' : '#86efac';
+            ctx.fillRect(0, 105, w, 30);
+            trees.forEach(tx => {
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(tx - 4, 72, 8, 36);
+                ctx.fillStyle = isWet ? '#1e293b' : '#15803d';
+                ctx.beginPath();
+                ctx.arc(tx, 64, 22, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(0, 130, w, 28);
+
+            ctx.fillStyle = isWet ? '#7f1d1d' : '#b91c1c';
+            ctx.fillRect(0, 158, w, 72);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([24, 24]);
+            ctx.lineDashOffset = -roadOffset;
+            ctx.beginPath();
+            ctx.moveTo(0, 194);
+            ctx.lineTo(w, 194);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = isWet ? '#1e293b' : '#334155';
+            ctx.fillRect(0, 230, w, 60);
+
+            skidMarks.forEach(sx => {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+                ctx.fillRect(sx, 202, 18, 5);
+            });
+
+            let shakeY = 0;
+            if ((state === 'cruising' || state === 'hazard') && currentSpeed > 30) {
+                shakeY = (Math.random() - 0.5) * 3.5;
+            }
+
+            const bikeX = 130;
+            const bikeY = 185 + shakeY;
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = selectedSpeed >= 25 ? 5 : 3;
+            ctx.beginPath();
+            ctx.arc(bikeX - 24, bikeY + 18, 15, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(bikeX + 24, bikeY + 18, 15, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = selectedSpeed > 30 ? '#ef4444' : '#0284c7';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(bikeX - 24, bikeY + 18);
+            ctx.lineTo(bikeX - 4, bikeY);
+            ctx.lineTo(bikeX + 18, bikeY + 2);
+            ctx.lineTo(bikeX + 24, bikeY + 18);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(bikeX + 2, bikeY - 22, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(bikeX + 2, bikeY - 24, 9, Math.PI, 0);
+            ctx.fill();
+
+            if (currentSpeed > 28 && (state === 'cruising' || state === 'hazard')) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 4; i++) {
+                    const lx = 30 + ((now * 0.6 + i * 170) % 220);
+                    const ly = 165 + i * 14;
+                    ctx.beginPath();
+                    ctx.moveTo(lx, ly);
+                    ctx.lineTo(lx - 35, ly);
+                    ctx.stroke();
+                }
+            }
+
+            if (state === 'hazard' || state === 'braking' || state === 'finished') {
+                const pxPerMeter = 36;
+                const remainingMeters = obstacleDist - playerProgressDist;
+                const carX = bikeX + 38 + (remainingMeters * pxPerMeter);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(carX, 114, 130, 38);
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(carX + 26, 152, 11, 0, Math.PI * 2);
+                ctx.arc(carX + 104, 152, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(carX + 42, 150, 10, 48);
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(carX + 47, 88, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 22px Plus Jakarta Sans, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('!', carX + 47, 96);
+            }
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(14, 14, 185, 52);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '700 11px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('SNELHEID • ' + selectedWeather.toUpperCase(), 24, 31);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 22px Plus Jakarta Sans, sans-serif';
+            ctx.fillText(Math.round(currentSpeed) + ' km/u', 24, 55);
+
+            if (state === 'idle') {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 20px Plus Jakarta Sans, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Klaar voor de remtest op ' + selectedSpeed + ' km/u?', w / 2, h / 2 - 8);
+                ctx.font = '600 14px Plus Jakarta Sans, sans-serif';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('Druk op START en tik zodra de autodeur openzwaait!', w / 2, h / 2 + 18);
+            }
+        }
+
+        function gameLoop(now) {
+            if (!lastFrameTime) lastFrameTime = now;
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = now;
+
+            if (state === 'accelerating') {
+                currentSpeed += (selectedSpeed - currentSpeed) * 4 * dt;
+                if (selectedSpeed - currentSpeed < 0.6) {
+                    currentSpeed = selectedSpeed;
+                    state = 'cruising';
+                }
+            }
+
+            if (state === 'accelerating' || state === 'cruising') {
+                const pxSpeed = currentSpeed * 11;
+                roadOffset = (roadOffset + pxSpeed * dt) % 48;
+                trees = trees.map(t => (t - pxSpeed * dt < -30) ? canvas.width + 40 : t - pxSpeed * dt);
+
+                if (now - stateStartTime >= triggerDelay) {
+                    state = 'hazard';
+                    hazardAppearTime = now;
+                    mainBtn.className = 'bz-action-btn bz-btn-brake';
+                    mainBtn.innerText = '🚨 REM NU!! (TIK HIER!)';
+                }
+            } else if (state === 'hazard') {
+                const vMs = currentSpeed / 3.6;
+                playerProgressDist += vMs * dt;
+                const pxSpeed = currentSpeed * 11;
+                roadOffset = (roadOffset + pxSpeed * dt) % 48;
+                trees = trees.map(t => (t - pxSpeed * dt < -30) ? canvas.width + 40 : t - pxSpeed * dt);
+
+                if (playerProgressDist >= obstacleDist) {
+                    reactionMs = Math.round(now - hazardAppearTime);
+                    reactionDist = obstacleDist;
+                    brakeDist = ((currentSpeed / 3.6) ** 2) / (2 * selectedDecel);
+                    totalStopDist = reactionDist + brakeDist;
+                    impactSpeedKmh = Math.round(currentSpeed);
+                    currentSpeed = 0;
+                    state = 'finished';
+                    showResults();
+                }
+            } else if (state === 'braking') {
+                const effectiveDecel = (selectedSpeed > 30) ? selectedDecel * 0.88 : selectedDecel;
+                const vMs = currentSpeed / 3.6;
+                const newVMs = Math.max(0, vMs - effectiveDecel * dt);
+                playerProgressDist += ((vMs + newVMs) / 2) * dt;
+                currentSpeed = newVMs * 3.6;
+
+                const pxSpeed = currentSpeed * 11;
+                roadOffset = (roadOffset + pxSpeed * dt) % 48;
+                skidMarks.push(106);
+                skidMarks = skidMarks.map(s => s - pxSpeed * dt).filter(s => s > -20);
+
+                if (currentSpeed <= 0.2 || (impactSpeedKmh > 0 && playerProgressDist >= obstacleDist)) {
+                    currentSpeed = 0;
+                    state = 'finished';
+                    showResults();
+                }
+            }
+
+            drawScene(now);
+            requestAnimationFrame(gameLoop);
+        }
+
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
