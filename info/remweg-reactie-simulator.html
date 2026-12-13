@@ -196,10 +196,8 @@ window.startBrakeZone3D = function() {};
     </footer>
 
     <script>
-            let selectBike, selectWeather, resetGame;
 
-            function initBrakeZoneEngine() {
-        
+        function initBrakeZoneEngine() {
         const container = document.getElementById('bz3dContainer');
         const mainBtn = document.getElementById('bzMainBtn');
         const overlay = document.getElementById('bzOverlay');
@@ -516,7 +514,7 @@ window.startBrakeZone3D = function() {};
                 ? '🚨 *BrakeZone 3D Remweg-Test*\n\nIk reageerde in *' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec* op een *' + selectedBikeName + '* (' + selectedWeather + '), maar knalde alsnog met *' + impactSpeedKmh + ' km/u* op een autodeur (remweg: ' + totalStopDist.toFixed(1).replace('.', ',') + ' m)!\n\nKun jij sneller remmen? Test het zelf:\n' + shareUrl
                 : '🚲 *BrakeZone 3D Remweg-Test*\n\nIk reageerde in *' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec* op een *' + selectedBikeName + '* (' + selectedWeather + ') en stond op tijd stil (' + totalStopDist.toFixed(1).replace('.', ',') + ' m)!\n\nTest jouw reactietijd hier:\n' + shareUrl;
 
-            const waBase = 'https://' + 'https://api.whatsapp.com' + '/send?text=';
+            const waBase = 'https://api.whatsapp.com' + '/send?text=';
             document.getElementById('bzWaShare').href = waBase + encodeURIComponent(shareText);
 
             mainBtn.className = 'bz-action-btn bz-btn-start';
