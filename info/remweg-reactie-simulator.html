@@ -337,7 +337,7 @@
                 ghostBox.style.display = 'none';
             }
 
-            const shareUrl = 'DOMEIN/info/remweg-reactie-simulator.html';
+            const shareUrl = 'https://helmcheck.nl/info/remweg-reactie-simulator.html';
             const shareText = impactSpeedKmh > 0
                 ? '🚨 *BrakeZone Telemetry Remweg-Test*\n\nIk reageerde in *' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec* op een *' + selectedBikeName + '* (' + selectedWeather + '), maar knalde alsnog met *' + impactSpeedKmh + ' km/u* op het obstakel (remweg: ' + totalStopDist.toFixed(1).replace('.', ',') + ' m)!\n\nKun jij sneller remmen? Test het zelf:\n' + shareUrl
                 : '🚲 *BrakeZone Telemetry Remweg-Test*\n\nIk reageerde in *' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec* op een *' + selectedBikeName + '* (' + selectedWeather + ') en stond op tijd stil (' + totalStopDist.toFixed(1).replace('.', ',') + ' m)!\n\nTest jouw reactietijd hier:\n' + shareUrl;
@@ -622,7 +622,7 @@
                 currentSpeed = newVMs * 3.6;
                 gridOffset = (gridOffset + newVMs * dt * 1.1) % 8;
 
-                if (currentSpeed <= 0.2 )
+                if (currentSpeed <= 0.2 ){
                     currentSpeed = 0;
                     currentGForce = 0;
                     state = 'finished';
