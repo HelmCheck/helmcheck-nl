@@ -163,6 +163,11 @@
     <script>
         const canvas = document.getElementById('bzHudCanvas');
         const ctx = canvas.getContext('2d');
+                if (!ctx.roundRect) {
+            ctx.roundRect = function(x, y, w, h) {
+                this.rect(x, y, w, h);
+            };
+        }
         const mainBtn = document.getElementById('bzMainBtn');
         const statusPill = document.getElementById('hudStatusPill');
         const configText = document.getElementById('hudConfigText');
