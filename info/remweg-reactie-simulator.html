@@ -192,6 +192,8 @@
         let impactSpeedKmh = 0;
         let lastFrameTime = 0;
         let currentGForce = 0;
+        let crashFlash = 0;
+        let passedObstacle = false;
 
         function selectBike(el) {
             if (state !== 'idle' && state !== 'finished' && state !== 'false_start') return;
@@ -216,6 +218,8 @@
             state = 'idle';
             currentSpeed = 0;
             currentGForce = 0;
+            crashFlash = 0;
+            passedObstacle = false;
             playerProgressDist = 0;
             statusPill.innerText = '● RADAR STANDBY';
             statusPill.style.color = '#38bdf8';
@@ -232,6 +236,8 @@
                 state = 'accelerating';
                 currentSpeed = 6;
                 currentGForce = 0.25;
+                crashFlash = 0;
+                passedObstacle = false;
                 playerProgressDist = 0;
                 stateStartTime = now;
                 triggerDelay = 2400 + Math.random() * 2800;
@@ -424,34 +430,68 @@
             ctx.closePath();
             ctx.fill();
 
-            // Gestileerde High-Tech Fiets / E-bike icoon onderaan (bovenaanzicht HUD)
-            ctx.shadowColor = state === 'braking' ? '#ef4444' : '#38bdf8';
+            // Gestileerde High-Tech Fatbike icoon onderaan (dikke banden, koplamp, stuur & achterlicht)
+            const isFatbike = selectedBikeName.toLowerCase().includes('fatbike');
+            const tireW = isFatbike ? 16 : 9;
+            const frameColor = selectedSpeed > 30 ? '#f87171' : '#38bdf8';
+
+            ctx.shadowColor = state === 'braking' ? '#ef4444' : frameColor;
             ctx.shadowBlur = 14;
-            ctx.fillStyle = '#f8fafc';
+
+            // Achterband & Voorband (extra breed bij fatbike)
+            ctx.fillStyle = '#020617';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.roundRect(centerX - 5, bikeY - 22, 10, 44, 5);
+            ctx.roundRect(centerX - tireW / 2, bikeY - 28, tireW, 18, 4);
             ctx.fill();
-            ctx.strokeStyle = '#38bdf8';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(centerX - tireW / 2, bikeY + 10, tireW, 18, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Frame & Accu / Zadel
+            ctx.fillStyle = frameColor;
+            ctx.beginPath();
+            ctx.roundRect(centerX - 4, bikeY - 14, 8, 28, 3);
+            ctx.fill();
+
+            // Breed stuur met handvatten
+            ctx.strokeStyle = '#f8fafc';
             ctx.lineWidth = 3.5;
             ctx.beginPath();
-            ctx.moveTo(centerX - 22, bikeY - 8);
-            ctx.lineTo(centerX + 22, bikeY - 8);
+            ctx.moveTo(centerX - 24, bikeY - 10);
+            ctx.lineTo(centerX + 24, bikeY - 10);
             ctx.stroke();
+
+            // Felle LED-koplamp voorop & rood remlicht achterop
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(centerX, bikeY - 29, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = state === 'braking' ? '#ff1e1e' : '#991b1b';
+            ctx.beginPath();
+            ctx.arc(centerX, bikeY + 29, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
             ctx.shadowBlur = 0;
 
             // Obstakel / Noodstop-barrière op de baan (bij hazard / braking / finished)
             if (state === 'hazard' || state === 'braking' || state === 'finished') {
-                const progressRatio = Math.min(1, Math.max(0, playerProgressDist / obstacleDist));
-                const obsPersp = 0.12 + (progressRatio * progressRatio) * 0.82;
+                const ratio = playerProgressDist / obstacleDist;
+                const clamped = Math.min(1.35, Math.max(0, ratio));
+                const obsPersp = 0.12 + clamped * clamped * 0.82;
                 const obsY = horizonY + (bikeY - 26 - horizonY) * obsPersp;
                 const obsW = (topHalfW + (bottomHalfW - topHalfW) * obsPersp) * 1.45;
                 const obsH = 14 + obsPersp * 26;
 
                 ctx.fillStyle = 'rgba(220, 38, 38, 0.25)';
-                ctx.fillRect(centerX - obsW * 0.5, obsY, obsW, (bikeY - 24) - obsY);
-
-                ctx.shadowColor = '#ef4444';
-                ctx.shadowBlur = 18;
+                if (obsY < bikeY - 24) {
+                    ctx.fillRect(centerX - obsW * 0.5, obsY, obsW, (bikeY - 24) - obsY);
+                }
                 ctx.fillStyle = '#1e293b';
                 ctx.strokeStyle = '#ef4444';
                 ctx.lineWidth = 2.5;
@@ -459,17 +499,20 @@
                 ctx.roundRect(centerX - obsW * 0.5, obsY - obsH, obsW, obsH, 6);
                 ctx.fill();
                 ctx.stroke();
+                                ctx.fillStyle = '#ff2a2a';
+                ctx.fillRect(centerX - obsW * 0.4, obsY - 12, obsW * 0.25, 6);
+                ctx.fillRect(centerX + obsW * 0.15, obsY - 12, obsW * 0.25, 6);
 
-                ctx.fillStyle = '#ff2a2a';
-                ctx.fillRect(centerX - obsW * 0.46, obsY - obsH * 0.65, obsW * 0.24, obsH * 0.35);
-                ctx.fillRect(centerX + obsW * 0.22, obsY - obsH * 0.65, obsW * 0.24, obsH * 0.35);
-                ctx.shadowBlur = 0;
-
-                const remMeters = Math.max(0, obstacleDist - playerProgressDist).toFixed(1).replace('.', ',');
                 ctx.fillStyle = '#ffffff';
-                ctx.font = '800 ' + Math.round(12 + obsPersp * 5) + 'px Plus Jakarta Sans, sans-serif';
+                ctx.font = 'bold 14px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('⚠️ OBSTAKEL: ' + remMeters + ' M', centerX, obsY - obsH - 8);
+
+                if (ratio > 1) {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillText('BOTSING! DOORGEREDEN', centerX, obsY - 22);
+                } else {
+                    ctx.fillText('OBSTAKEL NADERT', centerX, obsY - 22);
+                }
             }
 
             // Telemetry kaart linksboven: Snelheid
@@ -579,7 +622,7 @@
                 currentSpeed = newVMs * 3.6;
                 gridOffset = (gridOffset + newVMs * dt * 1.1) % 8;
 
-                if (currentSpeed <= 0.2 || (impactSpeedKmh > 0 && playerProgressDist >= obstacleDist)) {
+                if (currentSpeed <= 0.2 )
                     currentSpeed = 0;
                     currentGForce = 0;
                     state = 'finished';
