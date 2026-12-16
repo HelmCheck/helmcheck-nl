@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BrakeZone Telemetry: Remweg &amp; Reactietijd Simulator (25 vs. 38 km/u) – Helmcheck.nl</title>
-    <meta name="description" content="Test jouw echte reactietijd en remweg in deze high-tech telemetry-simulator voor stadsfiets (18 km/u), e-bike/fatbike (25 km/u) en opgevoerde fatbike (38 km/u).">
+    <title>BrakeZone Cockpit: Realistische Remweg &amp; Reactietijd Simulator – Helmcheck.nl</title>
+    <meta name="description" content="Stap op de fiets in deze realistische First-Person verkeerssimulator. Test jouw reactietijd, spiegelgebruik en remweg op 18 km/u, 25 km/u en 38 km/u.">
     <link rel="canonical" href="https://helmcheck.nl/info/remweg-reactie-simulator.html">
-    <meta property="og:title" content="BrakeZone Telemetry: Hoe snel sta jij stil op een e-bike of fatbike?">
-    <meta property="og:description" content="Ervaar met live radar- en telemetry-data het schokkende verschil tussen 25 km/u en een opgevoerde fatbike (38 km/u).">
+    <meta property="og:title" content="BrakeZone Cockpit: Hoe snel sta jij stil op een e-bike of fatbike?">
+    <meta property="og:description" content="Ervaar vanuit het fietsstuur het verschil tussen anticiperen en een noodstop bij 25 km/u vs. een opgevoerde fatbike (38 km/u).">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://helmcheck.nl/info/remweg-reactie-simulator.html">
     <meta property="og:image" content="https://helmcheck.nl/logo.png">
@@ -25,15 +25,14 @@
         .bz-opt.active { border-color: #0284c7; background: #f0f9ff; box-shadow: 0 4px 12px rgba(2,132,199,0.14); }
         .bz-opt-title { font-weight: 800; font-size: 14px; color: #0f172a; display: block; }
         .bz-opt-sub { font-size: 12px; color: #475569; margin-top: 2px; display: block; }
-        .bz-cockpit { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #060b19; border: 1.5px solid #1e293b; box-shadow: 0 18px 36px rgba(2, 6, 23, 0.35); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-        .bz-topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(15, 23, 42, 0.9); border-bottom: 1px solid rgba(56, 189, 248, 0.18); color: #f8fafc; }
-        .bz-pill { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.3); }
-        #bzHudCanvas { display: block; width: 100%; height: 320px; }
-        .bz-action-btn { width: 100%; padding: 18px 20px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; letter-spacing: 0.02em; cursor: pointer; margin-top: 12px; transition: transform 0.08s, box-shadow 0.15s; font-family: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        .bz-cockpit { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #0f172a; border: 2px solid #1e293b; box-shadow: 0 18px 36px rgba(2, 6, 23, 0.3); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        #bzHudCanvas { display: block; width: 100%; height: 390px; }
+        .bz-action-btn { width: 100%; padding: 18px 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; letter-spacing: 0.02em; cursor: pointer; transition: transform 0.06s, background 0.12s; font-family: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .bz-action-btn:active { transform: scale(0.985); }
         .bz-btn-start { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35); }
-        .bz-btn-ride { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #38bdf8; border: 1.5px solid #38bdf8; }
-        .bz-btn-brake { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: #ffffff; box-shadow: 0 8px 24px rgba(220, 38, 38, 0.55); }
+        .bz-btn-brake-idle { background: #1e293b; color: #f8fafc; border: 1.5px solid #475569; }
+        .bz-btn-brake-active { background: #dc2626; color: #ffffff; box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5); }
+        .bz-btn-swerve { background: #0f172a; color: #38bdf8; border: 1.5px solid #0284c7; }
         .bz-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
         .bz-stat-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; }
         .bz-stat-val { font-size: 20px; font-weight: 800; color: #0f172a; display: block; }
@@ -58,15 +57,15 @@
             <span class="badge">✓ Richtlijnen 2026 / 2027</span>
         </div>
     </header>
-        <section class="hero">
-        <h1>BrakeZone Telemetry: Test jouw reactietijd &amp; remweg</h1>
-        <p>Ervaar met live radar- en telemetry-data het schokkende verschil tussen een stadsfiets (18 km/u), een legale e-bike/fatbike (25 km/u) en een opgevoerde fatbike (38 km/u).</p>
+    <section class="hero">
+        <h1>BrakeZone Cockpit: Realistische Remweg &amp; Reactie-test</h1>
+        <p>Kijk over je eigen stuur, houd je achteruitkijkspiegel in de gaten en ontdek hoe lastig het is om op tijd te remmen of uit te wijken wanneer een autoportier plotseling openzwaait.</p>
     </section>
 
     <main class="main-wrap">
         <div class="card">
-            <h2 class="sec-title" style="margin-bottom:6px;">1. Configureer jouw voertuig &amp; wegdek</h2>
-            <p style="font-size:14px; color:#475569; margin-bottom:12px;">Kies je snelheid en wegdek en start direct de telemetry-remtest:</p>
+            <h2 class="sec-title" style="margin-bottom:6px;">1. Kies jouw fiets &amp; wegdek</h2>
+            <p style="font-size:14px; color:#475569; margin-bottom:12px;">Houd tijdens de rit <strong>REM INHOUDEN</strong> vast om af te remmen (laat los om weer door te fietsen), of tik op <strong>UITWIJKEN</strong> als de spiegel links vrij is:</p>
 
             <div class="bz-grid" id="bikeChoice">
                 <button type="button" class="bz-opt" data-speed="18" data-name="Stadsfiets (18 km/u)" onclick="selectBike(this)">
@@ -86,33 +85,21 @@
             <div class="bz-grid" id="weatherChoice" style="margin-bottom:16px;">
                 <button type="button" class="bz-opt active" data-decel="6.5" data-wname="Droog asfalt" onclick="selectWeather(this)">
                     <span class="bz-opt-title">☀️ Droog asfalt</span>
-                    <span class="bz-opt-sub">Grip: 100% (6,5 m/s²)</span>
+                    <span class="bz-opt-sub">Normale remgrip</span>
                 </button>
                 <button type="button" class="bz-opt" data-decel="4.2" data-wname="Nat wegdek" onclick="selectWeather(this)">
                     <span class="bz-opt-title">🌧️ Nat wegdek / klinkers</span>
-                    <span class="bz-opt-sub">Grip: 65% (4,2 m/s²)</span>
+                    <span class="bz-opt-sub">Langere remweg</span>
                 </button>
             </div>
 
             <div class="bz-cockpit" id="bzCockpit">
-                <div class="bz-topbar">
-                    <span class="bz-pill" id="hudStatusPill">● RADAR STANDBY</span>
-                    
-                    <!-- Achteruitkijkspiegel HUD -->
-                    <div id="bzMirror" style="background: #020617; border: 2px solid #475569; border-radius: 8px; padding: 4px 10px; display: flex; align-items: center; gap: 8px; box-shadow: inset 0 0 10px rgba(0,0,0,0.8);">
-                        <span style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Spiegel Links:</span>
-                        <span id="mirrorStatus" style="font-size: 11px; font-weight: 800; color: #4ade80;">VRIJ</span>
-                    </div>
-
-                    <span style="font-size:12px; font-weight:700; color:#94a3b8;" id="hudConfigText">25 KM/U • DROOG</span>
-                </div>
-                <canvas id="bzHudCanvas" width="760" height="360"></canvas>
+                <canvas id="bzHudCanvas" width="760" height="390"></canvas>
             </div>
 
-            <!-- Actieknoppen: Starten / Remmen / Uitwijken -->
             <div id="bzControls" style="display: flex; gap: 10px; margin-top: 12px;">
-                <button type="button" id="bzMainBtn" class="bz-action-btn bz-btn-start" style="margin-top: 0; flex: 2;">START DE RIT (4–12 sec) →</button>
-                <button type="button" id="bzSwerveBtn" class="bz-action-btn" style="margin-top: 0; flex: 1; background: #1e293b; color: #94a3b8; border: 1.5px solid #334155; display: none;">⬅️ UITWIJKEN</button>
+                <button type="button" id="bzMainBtn" class="bz-action-btn bz-btn-start" style="margin-top: 0; flex: 2;">START DE RIT →</button>
+                <button type="button" id="bzSwerveBtn" class="bz-action-btn bz-btn-swerve" style="margin-top: 0; flex: 1; display: none;">⬅️ UITWIJKEN</button>
             </div>
 
             <div id="bzResultBox" class="result" style="margin-top:16px;">
@@ -122,11 +109,11 @@
                 <div class="bz-stats">
                     <div class="bz-stat-box">
                         <span class="bz-stat-val" id="statReact">-</span>
-                        <span class="bz-stat-lbl">Reactietijd</span>
+                        <span class="bz-stat-lbl">Reactietijd op deur</span>
                     </div>
                     <div class="bz-stat-box">
-                        <span class="bz-stat-val" id="statAction">-</span>
-                        <span class="bz-stat-lbl">Gekozen actie</span>
+                        <span class="bz-stat-val" id="statSpeedAtDoor">-</span>
+                        <span class="bz-stat-lbl">Snelheid bij opening</span>
                     </div>
                     <div class="bz-stat-box">
                         <span class="bz-stat-val" id="statImpact">-</span>
@@ -147,22 +134,22 @@
             </div>
         </div>
                 <div class="card">
-            <h2 class="sec-title">Waarom stijgt je remweg zo extreem bij een opgevoerde fatbike?</h2>
-            <p style="font-size:15px; color:#475569; margin-bottom:12px;">Veel jongeren en ouders denken dat 38 km/u maar "een klein beetje" sneller is dan de wettelijke limiet van 25 km/u. In de natuurkunde werkt dat helaas anders: je remenergie stijgt met het <strong>kwadraat van de snelheid</strong>.</p>
+            <h2 class="sec-title">Waarom maakt anticiperen zo veel verschil bij geparkeerde auto's?</h2>
+            <p style="font-size:15px; color:#475569; margin-bottom:12px;">In het echte verkeer zie je vaak al subtiele signalen voordat een portier openzwaait, zoals een remlicht of binnenverlichting die aangaat. Wie dan alvast iets vaart mindert, verkort zijn remweg drastisch:</p>
             <ul class="info-list">
-                <li><strong>Reactie-afstand (de verloren meters):</strong> Een gemiddelde fietser heeft 0,45 tot 0,80 seconden nodig om te schrikken en de remhendels in te knijpen. Bij 25 km/u leg je in 0,6 seconde al <strong>4,2 meter</strong> af voordat je remt; bij 38 km/u schiet je al <strong>6,3 meter</strong> door zonder te vertragen.</li>
-                <li><strong>Remweg op het asfalt:</strong> Daarna moeten je remmen al die bewegingsenergie wegwerken. Bij 38 km/u heb je ruim <strong>2,3 keer zoveel remenergie</strong> nodig als bij 25 km/u — en op natte klinkers of met een zware fatbike (30–35 kg) nog veel meer.</li>
-                <li><strong>Bescherming van een helm (EN 1078):</strong> Volgens onderzoek van VeiligheidNL en SWOV verlaagt een goedgekeurde fietshelm het risico op ernstig hersenletsel met ruim <strong>60%</strong>, zelfs bij lagere snelheden.</li>
+                <li><strong>Van 38 naar 22 km/u:</strong> Door heel even de rem in te knijpen langs een onoverzichtelijke rij auto's halveert je bewegingsenergie al bijna, waardoor je nog wél op tijd stilstaat.</li>
+                <li><strong>Spiegelcheck vóór uitwijken:</strong> Zonder kijken naar links sturen is bij een openzwaaiende deur levensgevaarlijk vanwege achteropkomende auto's.</li>
+                <li><strong>Helm (EN 1078):</strong> Een goed afgestelde fietshelm verlaagt het risico op ernstig hersenletsel bij een klap tegen een autodeur met ruim 60%.</li>
             </ul>
         </div>
 
         <div class="card">
             <h2 class="sec-title">Meer tools &amp; uitleg op Helmcheck.nl</h2>
             <ul class="info-list" style="margin-bottom:0;">
-                <li><a href="/info/fatbike-kopen-legaliteit-check.html" style="color:#0284c7; font-weight:700; text-decoration:none;">Fatbike Aankoop- &amp; Legaliteitscheck: Mag deze fatbike de weg op? →</a></li>
-                <li><a href="/info/opgevoerde-fatbike-herkennen-snelheid-check.html" style="color:#0284c7; font-weight:700; text-decoration:none;">GPS-snelheidsmeter &amp; Ouder-check: Controleer de echte topsnelheid →</a></li>
-                <li><a href="/info/interview-veiligheidnl-cijfers-hersenletsel-ebike-fatbike.html" style="color:#0284c7; font-weight:700; text-decoration:none;">VeiligheidNL: "Hersenletsel onder jonge e-bikers en fatbikers vervijfvoudigd" →</a></li>
-                <li><a href="/helmen.html" style="color:#0284c7; font-weight:700; text-decoration:none;">Helmmaat &amp; Keurmerk Calculator: Kies de juiste maat en EN 1078-norm →</a></li>
+                <li><a href="/info/fatbike-kopen-legaliteit-check.html" style="color:#0284c7; font-weight:700; text-decoration:none;">Fatbike Aankoop- &amp; Legaliteitscheck →</a></li>
+                <li><a href="/info/opgevoerde-fatbike-herkennen-snelheid-check.html" style="color:#0284c7; font-weight:700; text-decoration:none;">GPS-snelheidsmeter &amp; Ouder-check →</a></li>
+                <li><a href="/info/interview-veiligheidnl-cijfers-hersenletsel-ebike-fatbike.html" style="color:#0284c7; font-weight:700; text-decoration:none;">VeiligheidNL: SEH-cijfers jongeren →</a></li>
+                <li><a href="/helmen.html" style="color:#0284c7; font-weight:700; text-decoration:none;">Helmmaat &amp; Keurmerk Calculator →</a></li>
             </ul>
         </div>
     </main>
@@ -181,214 +168,149 @@
         }
         const mainBtn = document.getElementById('bzMainBtn');
         const swerveBtn = document.getElementById('bzSwerveBtn');
-        const statusPill = document.getElementById('hudStatusPill');
-        const configText = document.getElementById('hudConfigText');
-        const mirrorStatus = document.getElementById('mirrorStatus');
-        const bzMirror = document.getElementById('bzMirror');
 
         let selectedSpeed = 25;
         let selectedBikeName = 'Legale E-bike / Fatbike (25 km/u)';
         let selectedDecel = 6.5;
         let selectedWeather = 'Droog asfalt';
 
-        let state = 'idle'; // idle | driving | hazard | braking | swerving | finished | false_start
+        let state = 'idle'; // idle | driving | finished
         let currentSpeed = 0;
+        let isHoldingBrake = false;
+        let brakeHoldDuration = 0;
         let roadScroll = 0;
-        let hazardAppearTime = 0;
+
         let triggerDelay = 0;
         let stateStartTime = 0;
-        let reactionMs = 0;
-        let chosenAction = 'Geen';
-        let playerLaneOffset = 0; // 0 = fietspad rechts, -1 = uitgeweken naar rijbaan links
-        let targetLaneOffset = 0;
+        let doorOpenedTime = 0;
+        let doorIsOpen = false;
         let doorOpenAngle = 0;
+        let speedAtDoorOpen = 0;
+        let firstReactionMs = null;
 
-        // Afstanden (veel verder zicht tot 45 meter)
-        let obstacleDist = 14.0;
-        let playerProgressDist = 0;
-        let totalStopDist = 0;
-        let impactSpeedKmh = 0;
-        let crashReason = '';
+        let playerLaneOffset = 0;
+        let targetLaneOffset = 0;
+        let hasSwerved = false;
 
-        // Geparkeerde auto's aan de rechterkant (afstand in meters)
         let parkedCars = new Array();
-        let targetCarIndex = 3;
+        let targetCarIndex = 4;
+        let triggerDist = 8.2; // kortere, realistische verrassingsafstand (6.5m - 10m)
 
-        // Achteropkomende auto vanuit linksachter (afstand in meters achter de speler)
-        let rearCarDist = 25;
-        let rearCarDanger = false;
-
+        let rearCarDist = 24;
+        let rearCarSpeedMs = 13.8; // ca. 50 km/u auto linksachter
         let lastFrameTime = 0;
-        let currentGForce = 0;
+        let crashType = '';
+        let impactSpeed = 0;
 
-        function initParkedCars() {
+        function initCars() {
             parkedCars = new Array();
-            for (let i = 0; i < 8; i++) {
+            const palette = new Array('#f1f5f9', '#334155', '#1e293b', '#94a3b8', '#0f172a');
+            for (let i = 0; i < 9; i++) {
                 parkedCars.push({
-                    dist: 8 + i * 11,
-                    color: (i % 3 === 0) ? '#e2e8f0' : ((i % 3 === 1) ? '#475569' : '#1e293b')
+                    dist: 9 + i * 10.5,
+                    color: palette[i % palette.length],
+                    hintActive: false
                 });
             }
-            targetCarIndex = 4 + Math.floor(Math.random() * 2); // 5e of 6e auto opent deur
+            targetCarIndex = 4 + Math.floor(Math.random() * 2);
+            triggerDist = 6.5 + Math.random() * 3.8; // varieert tussen 6,5m en 10,3m
         }
-
-        function selectBike(el) {
-            if (state !== 'idle' && state !== 'finished' && state !== 'false_start') return;
+                function selectBike(el) {
+            if (state === 'driving') return;
             document.querySelectorAll('#bikeChoice .bz-opt').forEach(b => b.classList.remove('active'));
             el.classList.add('active');
             selectedSpeed = parseFloat(el.getAttribute('data-speed'));
             selectedBikeName = el.getAttribute('data-name');
-            configText.innerText = selectedSpeed + ' KM/U • ' + selectedWeather.toUpperCase();
             resetGame();
         }
 
         function selectWeather(el) {
-            if (state !== 'idle' && state !== 'finished' && state !== 'false_start') return;
+            if (state === 'driving') return;
             document.querySelectorAll('#weatherChoice .bz-opt').forEach(b => b.classList.remove('active'));
             el.classList.add('active');
             selectedDecel = parseFloat(el.getAttribute('data-decel'));
             selectedWeather = el.getAttribute('data-wname');
-            configText.innerText = selectedSpeed + ' KM/U • ' + selectedWeather.toUpperCase();
             resetGame();
         }
 
         function resetGame() {
             state = 'idle';
             currentSpeed = 0;
-            currentGForce = 0;
-            playerProgressDist = 0;
+            isHoldingBrake = false;
+            brakeHoldDuration = 0;
+            doorIsOpen = false;
+            doorOpenAngle = 0;
+            firstReactionMs = null;
             playerLaneOffset = 0;
             targetLaneOffset = 0;
-            doorOpenAngle = 0;
-            crashReason = '';
-            rearCarDist = 28;
-            rearCarDanger = false;
-            initParkedCars();
+            hasSwerved = false;
+            crashType = '';
+            impactSpeed = 0;
+            rearCarDist = 24;
+            initCars();
 
-            mirrorStatus.innerText = 'VRIJ';
-            mirrorStatus.style.color = '#4ade80';
-            bzMirror.style.borderColor = '#475569';
-
-            statusPill.innerText = '● RADAR STANDBY';
-            statusPill.style.color = '#38bdf8';
-            statusPill.style.borderColor = 'rgba(56, 189, 248, 0.3)';
             document.getElementById('bzResultBox').style.display = 'none';
-
             mainBtn.className = 'bz-action-btn bz-btn-start';
-            mainBtn.innerText = 'START DE RIT (4–12 sec) →';
+            mainBtn.innerText = 'START DE RIT →';
             swerveBtn.style.display = 'none';
         }
 
-                function handleBrakeOrStart() {
+        function startDrive() {
             const now = performance.now();
-            if (state === 'idle' || state === 'finished' || state === 'false_start') {
-                document.getElementById('bzResultBox').style.display = 'none';
-                state = 'driving';
-                currentSpeed = 8;
-                currentGForce = 0.22;
-                playerProgressDist = 0;
-                playerLaneOffset = 0;
-                targetLaneOffset = 0;
-                doorOpenAngle = 0;
-                crashReason = '';
-                stateStartTime = now;
-                // Willekeurige tijd tussen minimaal 4 seconden (4000 ms) en maximaal 12 seconden (12000 ms)
-                triggerDelay = 4000 + Math.random() * 8000;
-                rearCarDist = 18 + Math.random() * 14;
+            resetGame();
+            state = 'driving';
+            currentSpeed = selectedSpeed * 0.65;
+            stateStartTime = now;
+            triggerDelay = 4000 + Math.random() * 8000; // minimaal 4 sec, maximaal 12 sec
+            rearCarDist = 16 + Math.random() * 14;
 
-                statusPill.innerText = '● RIJDEN • LET OP AUTO\'S RECHTS';
-                statusPill.style.color = '#4ade80';
-                statusPill.style.borderColor = 'rgba(74, 222, 128, 0.4)';
+            mainBtn.className = 'bz-action-btn bz-btn-brake-idle';
+            mainBtn.innerText = '🛑 REM INHOUDEN (Loslaten = doorfietsen)';
+            swerveBtn.style.display = 'block';
+        }
 
-                mainBtn.className = 'bz-action-btn bz-btn-ride';
-                mainBtn.innerText = '🛑 REM (Wacht op gevaar)';
-                swerveBtn.style.display = 'block';
-                swerveBtn.style.background = '#1e293b';
-                swerveBtn.style.color = '#94a3b8';
-                swerveBtn.innerText = '⬅️ UITWIJKEN';
-            } else if (state === 'driving') {
-                state = 'false_start';
-                currentSpeed = 0;
-                currentGForce = 0;
-                statusPill.innerText = '⚠️ TE VROEG GEREMD';
-                statusPill.style.color = '#fbbf24';
-                mainBtn.className = 'bz-action-btn bz-btn-start';
-                mainBtn.innerText = '↻ TE VROEG — OPNIEUW STARTEN';
-                swerveBtn.style.display = 'none';
-            } else if (state === 'hazard') {
-                reactionMs = Math.round(now - hazardAppearTime);
-                chosenAction = 'Noodstop (Remmen)';
-                const vMs = selectedSpeed / 3.6;
-                const reactionDist = vMs * (reactionMs / 1000);
-                const effectiveDecel = (selectedSpeed > 30) ? selectedDecel * 0.88 : selectedDecel;
-                const brakeDist = (vMs * vMs) / (2 * effectiveDecel);
-                totalStopDist = reactionDist + brakeDist;
-
-                if (totalStopDist > obstacleDist) {
-                    const rem = obstacleDist - reactionDist;
-                    impactSpeedKmh = (rem <= 0) ? selectedSpeed : Math.round(Math.sqrt(Math.max(0, (vMs * vMs) - 2 * effectiveDecel * rem)) * 3.6);
-                    crashReason = 'door';
-                } else {
-                    impactSpeedKmh = 0;
-                }
-
-                state = 'braking';
-                swerveBtn.style.display = 'none';
-                statusPill.innerText = '🛑 MAXIMALE REMDRUK';
-                statusPill.style.color = '#f87171';
-                mainBtn.className = 'bz-action-btn bz-btn-brake';
+        function setBrake(holding) {
+            if (state !== 'driving') return;
+            isHoldingBrake = holding;
+            if (holding) {
+                mainBtn.className = 'bz-action-btn bz-btn-brake-active';
                 mainBtn.innerText = '🛑 AAN HET REMMEN...';
-            }
-        }
-
-        function handleSwerve() {
-            const now = performance.now();
-            if (state === 'driving') {
-                state = 'false_start';
-                currentSpeed = 0;
-                statusPill.innerText = '⚠️ TE VROEG UITGEWEKEN';
-                mainBtn.className = 'bz-action-btn bz-btn-start';
-                mainBtn.innerText = '↻ TE VROEG — OPNIEUW STARTEN';
-                swerveBtn.style.display = 'none';
-                return;
-            }
-            if (state !== 'hazard') return;
-
-            reactionMs = Math.round(now - hazardAppearTime);
-            chosenAction = 'Uitwijken naar links';
-            targetLaneOffset = -1;
-            const vMs = selectedSpeed / 3.6;
-            const reactionDist = vMs * (reactionMs / 1000);
-
-            // Check of je op tijd naar links kunt sturen vóór de deur
-            if (reactionDist >= obstacleDist - 1.5) {
-                impactSpeedKmh = selectedSpeed;
-                crashReason = 'door';
-            } else if (rearCarDanger) {
-                // Spiegel was ROOD: auto linksachter schept je!
-                impactSpeedKmh = Math.max(selectedSpeed, 42);
-                crashReason = 'rear_car';
+                if (doorIsOpen && firstReactionMs === null) {
+                    firstReactionMs = Math.round(performance.now() - doorOpenedTime);
+                }
             } else {
-                // Spiegel was GROEN (VRIJ): veilig uitgeweken!
-                impactSpeedKmh = 0;
-                totalStopDist = reactionDist + 4.0;
+                brakeHoldDuration = 0;
+                mainBtn.className = 'bz-action-btn bz-btn-brake-idle';
+                mainBtn.innerText = '🛑 REM INHOUDEN (Loslaten = doorfietsen)';
             }
-
-            state = 'swerving';
-            swerveBtn.style.display = 'none';
-            statusPill.innerText = '⬅️ UITWIJKMANOEUVRE';
-            mainBtn.className = 'bz-action-btn bz-btn-ride';
-            mainBtn.innerText = '⬅️ STUREN NAAR LINKS...';
         }
 
         mainBtn.addEventListener('pointerdown', function(e) {
             e.preventDefault();
-            handleBrakeOrStart();
+            if (state === 'idle' || state === 'finished') {
+                startDrive();
+            } else if (state === 'driving') {
+                setBrake(true);
+            }
+        });
+
+        window.addEventListener('pointerup', function() {
+            if (isHoldingBrake) setBrake(false);
+        });
+
+        window.addEventListener('pointercancel', function() {
+            if (isHoldingBrake) setBrake(false);
         });
 
         swerveBtn.addEventListener('pointerdown', function(e) {
             e.preventDefault();
-            handleSwerve();
+            if (state !== 'driving' || hasSwerved) return;
+            hasSwerved = true;
+            targetLaneOffset = -1;
+            if (doorIsOpen && firstReactionMs === null) {
+                firstReactionMs = Math.round(performance.now() - doorOpenedTime);
+            }
+            swerveBtn.innerText = '⬅️ UITGEWEKEN';
         });
 
         function showResults() {
@@ -397,61 +319,51 @@
             const sub = document.getElementById('bzResSub');
             const ghostBox = document.getElementById('bzGhostBox');
 
-            document.getElementById('statReact').innerText = (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec';
-            document.getElementById('statAction').innerText = chosenAction;
-            document.getElementById('statImpact').innerText = impactSpeedKmh > 0 ? impactSpeedKmh + ' km/u' : 'Veilig (0 km/u)';
+            const reactText = (firstReactionMs !== null)
+                ? (firstReactionMs / 1000).toFixed(2).replace('.', ',') + ' sec'
+                : (isHoldingBrake ? 'Al vooraf geremd' : 'Niet geremd');
 
-            const v25 = 25 / 3.6;
-            const stop25 = (v25 * (reactionMs / 1000)) + ((v25 * v25) / (2 * selectedDecel));
+            document.getElementById('statReact').innerText = reactText;
+            document.getElementById('statSpeedAtDoor').innerText = Math.round(speedAtDoorOpen) + ' km/u';
+            document.getElementById('statImpact').innerText = impactSpeed > 0 ? impactSpeed + ' km/u' : 'Veilig (0 km/u)';
 
-            if (crashReason === 'rear_car') {
+            if (crashType === 'rear_car') {
                 box.className = 'result res-rood';
-                title.innerText = '💥 AANGEREDEN VAN LINKSACHTER! (Spiegel was ROOD)';
-                sub.innerText = 'Je week uit zonder in je spiegel te kijken: er naderde een auto vanuit linksachter! Als je niet veilig naar links kunt uitwijken, was direct remmen de enige optie.';
+                title.innerText = '💥 AANGEREDEN VAN LINKSACHTER!';
+                sub.innerText = 'Je week uit naar links terwijl in jouw achteruitkijkspiegel een auto naderde! Kijk altijd eerst in je spiegel voordat je van het fietspad afstuurt.';
                 ghostBox.style.display = 'block';
-                if (selectedSpeed > 25 && stop25 <= obstacleDist) {
-                    ghostBox.innerHTML = '<strong>🟢 Wat was er gebeurd op een legale fiets (25 km/u)?</strong> Met jouw reactietijd had je op 25 km/u <strong>' + stop25.toFixed(1).replace('.', ',') + ' meter</strong> nodig gehad en had je <strong>veilig op je eigen fietspad kunnen remmen</strong> zonder uit te wijken!';
-                } else {
-                    ghostBox.innerHTML = '<strong>💡 Verkeersles:</strong> Kijk altijd eerst of de rijbaan links vrij is voordat je uitwijkt voor een openslaand portier.';
-                }
-            } else if (crashReason === 'door') {
+                ghostBox.innerHTML = '<strong>💡 Verkeersles:</strong> Is de rijbaan links bezet in je spiegel? Dan is krachtig remmen op je eigen baan de enige veilige keuze.';
+            } else if (crashType === 'door') {
                 box.className = 'result res-rood';
-                title.innerText = '💥 BOTSING TEGEN AUTODEUR (' + impactSpeedKmh + ' km/u)';
-                sub.innerText = 'Ondanks jouw reactietijd van ' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec schoot je door het openslaande portier heen.';
+                title.innerText = '💥 BOTSING TEGEN AUTODEUR (' + impactSpeed + ' km/u)';
+                sub.innerText = 'Het portier zwaaide onverwacht open op ' + triggerDist.toFixed(1).replace('.', ',') + ' meter en je reed met ' + Math.round(speedAtDoorOpen) + ' km/u op ' + selectedWeather.toLowerCase() + '.';
                 ghostBox.style.display = 'block';
-                if (selectedSpeed > 25 && stop25 <= obstacleDist) {
-                    const marge = (obstacleDist - stop25).toFixed(1).replace('.', ',');
-                    ghostBox.innerHTML = '<strong>🟢 Vergelijking met 25 km/u:</strong> Op een legale e-bike/fatbike (25 km/u) had je met dezelfde reactietijd <strong>' + marge + ' meter vóór de deur</strong> stilgestaan!';
+                if (selectedSpeed > 25) {
+                    ghostBox.innerHTML = '<strong>⚡ Effect van hoge snelheid (38 km/u):</strong> Bij 38 km/u leg je in elke tiende seconde ruim een meter af. Door langs geparkeerde auto\'s alvast even de rem licht in te knijpen (anticiperen) had je de klap kunnen voorkomen.';
                 } else {
-                    ghostBox.innerHTML = '<strong>🪖 Verschil van een fietshelm (EN 1078):</strong> Bij een klap tegen een autodeur verlaagt een fietshelm het risico op ernstig hersenletsel met ruim <strong>60%</strong>.';
+                    ghostBox.innerHTML = '<strong>🪖 Verschil van een fietshelm (EN 1078):</strong> Bij een onverwacht openslaand portier verlaagt een fietshelm het risico op ernstig hersenletsel met ruim 60%.';
                 }
             } else {
                 box.className = 'result res-groen';
-                title.innerText = chosenAction === 'Uitwijken naar links'
-                    ? '✅ VEILIG UITGEWEKEN! (Spiegel gecheckt & vrij)'
-                    : '✅ OP TIJD GEREMD! Veilig tot stilstand';
-                sub.innerText = 'Topreactie in ' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec op ' + selectedWeather.toLowerCase() + '!';
+                title.innerText = hasSwerved ? '✅ VEILIG UITGEWEKEN! (Spiegel was vrij)' : '✅ OP TIJD TOT STILSTAND GEKOMEN!';
+                sub.innerText = 'Goed geanticipeerd en gereageerd op ' + selectedWeather.toLowerCase() + '!';
                 ghostBox.style.display = 'none';
             }
 
             const shareUrl = 'https://helmcheck.nl/info/remweg-reactie-simulator.html';
-            const shareText = impactSpeedKmh > 0
-                ? '🚨 *BrakeZone Verkeers- & Remtest*\n\nIk reageerde in *' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec* op een *' + selectedBikeName + '*, maar het ging mis (' + title.innerText + ')!\n\nTest jouw reactie & spiegelcheck:\n' + shareUrl
-                : '🚲 *BrakeZone Verkeers- & Remtest*\n\nIk reageerde in *' + (reactionMs / 1000).toFixed(2).replace('.', ',') + ' sec* op een *' + selectedBikeName + '* (' + chosenAction + ') en ontweek de openslaande autodeur!\n\nTest het zelf:\n' + shareUrl;
+            const shareText = impactSpeed > 0
+                ? '🚨 *BrakeZone Cockpit Test*\n\nIk reed op een *' + selectedBikeName + '* (' + selectedWeather + '), maar ging onderuit (' + title.innerText + ')!\n\nTest jouw reactie & spiegelcheck:\n' + shareUrl
+                : '🚲 *BrakeZone Cockpit Test*\n\nIk ontweek het openslaande autoportier op een *' + selectedBikeName + '* (' + selectedWeather + ')!\n\nTest het zelf:\n' + shareUrl;
 
-            const waBase ='https://api.whatsapp.com' + '/send?text=';
+            const waBase = 'https://api.whatsapp.com' + '/send?text=';
             document.getElementById('bzWaShare').href = waBase + encodeURIComponent(shareText);
 
             mainBtn.className = 'bz-action-btn bz-btn-start';
-            mainBtn.innerText = '↻ NOG EEN KEER TESTEN';
+            mainBtn.innerText = '↻ NOG EEN KEER PROBEREN';
             swerveBtn.style.display = 'none';
             box.style.display = 'block';
         }
-
-
-                
-
-        function drawHud(now) {
+                function drawCockpit(now) {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const rect = canvas.getBoundingClientRect();
             if (canvas.width !== Math.round(rect.width * dpr)) {
@@ -463,20 +375,23 @@
 
             const w = rect.width;
             const h = rect.height;
+            const isWet = selectedWeather.includes('Nat');
 
-            const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-            bgGrad.addColorStop(0, '#020617');
-            bgGrad.addColorStop(0.24, '#0b152c');
-            bgGrad.addColorStop(1, '#0f172a');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, w, h);
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.28);
+            skyGrad.addColorStop(0, isWet ? '#1e293b' : '#0284c7');
+            skyGrad.addColorStop(1, isWet ? '#475569' : '#bae6fd');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, h * 0.28);
 
-            const horizonY = h * 0.24;
-            const centerX = w * 0.45;
-            const bottomHalfW = Math.min(w * 0.34, 175);
-            const topHalfW = bottomHalfW * 0.14;
+            ctx.fillStyle = isWet ? '#0f172a' : '#1e293b';
+            ctx.fillRect(0, h * 0.16, w, h * 0.12);
 
-            ctx.fillStyle = '#1e293b';
+            const horizonY = h * 0.27;
+            const centerX = w * 0.42;
+            const bottomHalfW = Math.min(w * 0.36, 190);
+            const topHalfW = bottomHalfW * 0.12;
+
+            ctx.fillStyle = isWet ? '#1e293b' : '#334155';
             ctx.beginPath();
             ctx.moveTo(centerX - topHalfW, horizonY);
             ctx.lineTo(centerX + topHalfW * 0.15, horizonY);
@@ -485,7 +400,7 @@
             ctx.closePath();
             ctx.fill();
 
-            ctx.fillStyle = selectedWeather.includes('Nat') ? '#4c1d24' : '#7f1d1d';
+            ctx.fillStyle = isWet ? '#7f1d1d' : '#b91c1c';
             ctx.beginPath();
             ctx.moveTo(centerX + topHalfW * 0.15, horizonY);
             ctx.lineTo(centerX + topHalfW, horizonY);
@@ -494,142 +409,210 @@
             ctx.closePath();
             ctx.fill();
 
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 2.5;
             ctx.beginPath();
             ctx.moveTo(centerX + topHalfW * 0.15, horizonY);
             ctx.lineTo(centerX + bottomHalfW * 0.15, h);
             ctx.stroke();
 
-            for (let i = 0; i < 12; i++) {
-                const rawT = ((i + roadScroll) % 12) / 12;
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(centerX + topHalfW, horizonY);
+            ctx.lineTo(w, horizonY);
+            ctx.lineTo(w, h);
+            ctx.lineTo(centerX + bottomHalfW, h);
+            ctx.closePath();
+            ctx.fill();
+
+            for (let i = 0; i < 14; i++) {
+                const rawT = ((i + roadScroll) % 14) / 14;
                 const perspT = rawT * rawT;
                 const y = horizonY + (h - horizonY) * perspT;
                 const halfW = topHalfW + (bottomHalfW - topHalfW) * perspT;
-                ctx.strokeStyle = 'rgba(148, 163, 184, ' + (0.06 + perspT * 0.22) + ')';
-                ctx.lineWidth = 1 + perspT;
-                ctx.beginPath();
-                ctx.moveTo(centerX - halfW, y);
-                ctx.lineTo(centerX + halfW, y);
-                ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + perspT * 0.5) + ')';
+                ctx.fillRect(centerX - halfW * 0.42, y, 2 + perspT * 3, 3 + perspT * 12);
             }
-
-            const bikeY = h - 42;
-            const maxViewDist = 55;
+                                const eyeY = h - 55;
+            const maxView = 62;
             for (let i = parkedCars.length - 1; i >= 0; i--) {
                 const car = parkedCars[i];
-                if (car.dist < -4 || car.dist > maxViewDist) continue;
-                const norm = 1 - (car.dist / maxViewDist);
-                const persp = norm * norm;
-                const carY = horizonY + (bikeY - horizonY) * persp;
-                const rightEdgeX = centerX + (topHalfW + (bottomHalfW - topHalfW) * persp);
-                const carW = 14 + persp * 54;
-                const carH = 18 + persp * 68;
-                const carX = rightEdgeX + 6 + persp * 14;
+                if (car.dist < -5 || car.dist > maxView) continue;
+                const norm = 1 - (car.dist / maxView);
+                const p = norm * norm;
+                const carBaseY = horizonY + (eyeY - horizonY) * p;
+                const curbX = centerX + (topHalfW + (bottomHalfW - topHalfW) * p);
+                const carW = 18 + p * 82;
+                const carH = 14 + p * 56;
+                const carX = curbX + 4 + p * 12;
+
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+                ctx.fillRect(carX - 3, carBaseY - 2, carW + 6, 5);
+
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(carX + carW * 0.08, carBaseY - 4, carW * 0.16, 6);
+                ctx.fillRect(carX + carW * 0.76, carBaseY - 4, carW * 0.16, 6);
 
                 ctx.fillStyle = car.color;
                 ctx.beginPath();
-                ctx.roundRect(carX, carY - carH, carW, carH, 4 + persp * 6);
+                ctx.roundRect(carX, carBaseY - carH * 0.58, carW, carH * 0.55, 3 + p * 5);
                 ctx.fill();
 
-                ctx.fillStyle = '#020617';
-                ctx.fillRect(carX + carW * 0.15, carY - carH * 0.78, carW * 0.7, carH * 0.18);
-                ctx.fillRect(carX + carW * 0.18, carY - carH * 0.28, carW * 0.64, carH * 0.15);
+                ctx.beginPath();
+                ctx.roundRect(carX + carW * 0.12, carBaseY - carH, carW * 0.76, carH * 0.46, 4 + p * 6);
+                ctx.fill();
 
-                ctx.fillStyle = '#dc2626';
-                ctx.fillRect(carX + 2, carY - 4, carW * 0.25, 3);
-                ctx.fillRect(carX + carW * 0.73 - 2, carY - 4, carW * 0.25, 3);
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(carX + carW * 0.18, carBaseY - carH * 0.92, carW * 0.64, carH * 0.34, 2 + p * 3);
+                ctx.fill();
+
+                ctx.fillStyle = car.color;
+                ctx.fillRect(carX - carW * 0.08, carBaseY - carH * 0.62, carW * 0.08, carH * 0.1);
+
+                ctx.fillStyle = car.hintActive ? '#ff2a2a' : '#991b1b';
+                ctx.fillRect(carX + carW * 0.05, carBaseY - carH * 0.48, carW * 0.18, carH * 0.12);
+                ctx.fillRect(carX + carW * 0.77, carBaseY - carH * 0.48, carW * 0.18, carH * 0.12);
 
                 if (i === targetCarIndex && doorOpenAngle > 0.02) {
-                    const doorLen = (16 + persp * 52) * doorOpenAngle;
-                    const hingeY = carY - carH * 0.58;
-                    ctx.shadowColor = '#ef4444';
-                    ctx.shadowBlur = 14;
-                    ctx.fillStyle = '#ff1e1e';
-                    ctx.fillRect(carX - doorLen, hingeY, doorLen + 2, 5 + persp * 5);
-                    ctx.shadowBlur = 0;
+                    const swingW = (22 + p * 74) * doorOpenAngle;
+                    const doorBottomY = carBaseY - carH * 0.12;
+                    const doorTopY = carBaseY - carH * 0.88;
+                    const doorH = doorBottomY - doorTopY;
 
-                    if (state === 'hazard' || state === 'braking' || state === 'swerving') {
-                        ctx.fillStyle = '#ffffff';
-                        ctx.font = 'bold 12px sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.fillText('PORTIER OPEN!', carX - doorLen * 0.5, hingeY - 8);
-                    }
+                    ctx.fillStyle = car.color;
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(carX, doorBottomY);
+                    ctx.lineTo(carX - swingW, doorBottomY + p * 6);
+                    ctx.lineTo(carX - swingW, doorTopY + p * 4);
+                    ctx.lineTo(carX, doorTopY);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.fillRect(carX - swingW * 0.88, doorTopY + doorH * 0.1, swingW * 0.76, doorH * 0.36);
+
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(carX - swingW, doorBottomY - doorH * 0.35, 3 + p * 2, doorH * 0.25);
                 }
             }
+                                const steerShift = playerLaneOffset * (bottomHalfW * 0.85);
+            const barCenterX = centerX + bottomHalfW * 0.5 + steerShift;
+            const barY = h - 38 + (isHoldingBrake ? 6 : 0);
 
-            if (rearCarDist < 12 && rearCarDist > -6) {
-                const rearY = bikeY + (rearCarDist * 14);
-                const leftLaneX = centerX - bottomHalfW * 0.52;
-                ctx.fillStyle = '#ef4444';
-                ctx.beginPath();
-                ctx.roundRect(leftLaneX - 24, rearY - 35, 48, 70, 8);
-                ctx.fill();
-                ctx.fillStyle = '#fef08a';
-                ctx.fillRect(leftLaneX - 20, rearY - 38, 12, 5);
-                ctx.fillRect(leftLaneX + 8, rearY - 38, 12, 5);
-            }
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 12;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(barCenterX - 95, barY + 12);
+            ctx.quadraticCurveTo(barCenterX, barY - 12, barCenterX + 95, barY + 12);
+            ctx.stroke();
 
-            const laneShiftPx = playerLaneOffset * (bottomHalfW * 0.95);
-            const bikeX = centerX + bottomHalfW * 0.55 + laneShiftPx;
-            const isFatbike = selectedBikeName.toLowerCase().includes('fatbike');
-            const tireW = isFatbike ? 16 : 9;
-            const frameColor = selectedSpeed > 30 ? '#f87171' : '#38bdf8';
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 15;
+            ctx.beginPath();
+            ctx.moveTo(barCenterX - 102, barY + 14);
+            ctx.lineTo(barCenterX - 68, barY + 5);
+            ctx.moveTo(barCenterX + 68, barY + 5);
+            ctx.lineTo(barCenterX + 102, barY + 14);
+            ctx.stroke();
 
-            ctx.shadowColor = state === 'braking' ? '#ef4444' : frameColor;
-            ctx.shadowBlur = 14;
-            ctx.fillStyle = '#020617';
+            const pull = isHoldingBrake ? 7 : 0;
             ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(barCenterX - 66, barY + 2);
+            ctx.lineTo(barCenterX - 96, barY + 4 + pull);
+            ctx.moveTo(barCenterX + 66, barY + 2);
+            ctx.lineTo(barCenterX + 96, barY + 4 + pull);
+            ctx.stroke();
+
+            ctx.fillStyle = '#020617';
+            ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.roundRect(bikeX - tireW / 2, bikeY - 28, tireW, 18, 4);
-            ctx.fill();
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.roundRect(bikeX - tireW / 2, bikeY + 10, tireW, 18, 4);
+            ctx.roundRect(barCenterX - 36, barY - 34, 72, 34, 6);
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = frameColor;
-            ctx.beginPath();
-            ctx.roundRect(bikeX - 4, bikeY - 14, 8, 28, 3);
-            ctx.fill();
+            ctx.fillStyle = currentSpeed > 30 ? '#f87171' : '#38bdf8';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(Math.round(currentSpeed) + ' km/u', barCenterX, barY - 12);
 
-            ctx.strokeStyle = '#f8fafc';
-            ctx.lineWidth = 3.5;
+            const mirX = barCenterX - 118;
+            const mirY = barY - 56;
+            const mirW = 74;
+            const mirH = 44;
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.moveTo(bikeX - 22, bikeY - 10);
-            ctx.lineTo(bikeX + 22, bikeY - 10);
+            ctx.moveTo(barCenterX - 84, barY + 4);
+            ctx.lineTo(mirX + mirW * 0.6, mirY + mirH);
             ctx.stroke();
-            ctx.shadowBlur = 0;
 
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.save();
             ctx.beginPath();
-            ctx.roundRect(12, 12, 118, 60, 10);
+            ctx.roundRect(mirX, mirY, mirW, mirH, 10);
+            ctx.clip();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(mirX, mirY, mirW, mirH);
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(mirX + 26, mirY + 12);
+            ctx.lineTo(mirX + 48, mirY + 12);
+            ctx.lineTo(mirX + mirW, mirY + mirH);
+            ctx.lineTo(mirX, mirY + mirH);
+            ctx.closePath();
             ctx.fill();
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = 'bold 10px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText('SNELHEID', 22, 28);
-            ctx.fillStyle = currentSpeed > 30 ? '#f87171' : '#ffffff';
-            ctx.font = 'bold 26px sans-serif';
-            ctx.fillText(Math.round(currentSpeed) + ' km/u', 22, 56);
+
+            if (rearCarDist > -2 && rearCarDist < 24) {
+                const mNorm = 1 - Math.max(0, rearCarDist) / 24;
+                const mp = mNorm * mNorm;
+                const rcW = 10 + mp * 34;
+                const rcH = 8 + mp * 22;
+                const rcX = mirX + mirW * 0.5 - rcW * 0.5;
+                const rcY = mirY + 14 + mp * 18;
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.roundRect(rcX, rcY, rcW, rcH, 3);
+                ctx.fill();
+
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(rcX + rcW * 0.22, rcY + rcH * 0.65, 1.5 + mp * 3, 0, Math.PI * 2);
+                ctx.arc(rcX + rcW * 0.78, rcY + rcH * 0.65, 1.5 + mp * 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(mirX, mirY, mirW, mirH, 10);
+            ctx.stroke();
 
             if (state === 'idle') {
-                ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
                 ctx.fillRect(0, 0, w, h);
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 17px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Let op de geparkeerde auto\'s rechts & de spiegel links!', w * 0.5, h * 0.48);
-                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Kijk over je stuur, check je spiegel links & let op de auto\'s rechts', w * 0.5, h * 0.45);
+                ctx.fillStyle = '#cbd5e1';
                 ctx.font = '13px sans-serif';
-                ctx.fillText('Na 4 tot 12 sec zwaait een portier open: REM of WIJK UIT', w * 0.5, h * 0.48 + 24);
+                ctx.fillText('Houd REM vast om te vertragen • Laat los om weer door te fietsen', w * 0.5, h * 0.45 + 24);
             }
 
             ctx.restore();
         }
-        function hudLoop(now) {
+                function cockpitLoop(now) {
             if (!lastFrameTime) lastFrameTime = now;
             const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
             lastFrameTime = now;
@@ -637,85 +620,73 @@
             playerLaneOffset += (targetLaneOffset - playerLaneOffset) * 10 * dt;
 
             if (state === 'driving') {
-                currentSpeed += (selectedSpeed - currentSpeed) * 4.5 * dt;
+                if (isHoldingBrake) {
+                    brakeHoldDuration += dt;
+                    const ramp = Math.min(1.15, 0.55 + brakeHoldDuration * 0.9);
+                    const baseDecel = (selectedSpeed > 30) ? selectedDecel * 0.88 : selectedDecel;
+                    currentSpeed = Math.max(0, currentSpeed - (baseDecel * ramp * 3.6) * dt);
+                } else {
+                    currentSpeed += (selectedSpeed - currentSpeed) * 2.4 * dt;
+                }
+
                 const vMs = currentSpeed / 3.6;
-                roadScroll = (roadScroll + vMs * dt * 1.1) % 12;
+                roadScroll = (roadScroll + vMs * dt * 1.15) % 14;
 
                 parkedCars.forEach((c, idx) => {
                     c.dist -= vMs * dt;
                     if (c.dist < -6 && idx !== targetCarIndex) {
-                        c.dist += 88;
+                        c.dist += 94.5;
                     }
                 });
 
-                rearCarDist -= (13.5 - vMs) * dt;
-                if (rearCarDist < -10) {
-                    rearCarDist = 22 + Math.random() * 14;
-                }
-                rearCarDanger = (rearCarDist < 11 && rearCarDist > -2);
-                if (rearCarDanger) {
-                    mirrorStatus.innerText = 'AUTO NADERT!';
-                    mirrorStatus.style.color = '#f87171';
-                    bzMirror.style.borderColor = '#ef4444';
-                } else {
-                    mirrorStatus.innerText = 'VRIJ';
-                    mirrorStatus.style.color = '#4ade80';
-                    bzMirror.style.borderColor = '#475569';
+                rearCarDist -= (rearCarSpeedMs - vMs) * dt;
+                if (rearCarDist < -8) {
+                    rearCarDist = 20 + Math.random() * 14;
                 }
 
-                if (now - stateStartTime >= triggerDelay) {
-                    parkedCars[targetCarIndex].dist = obstacleDist;
-                    state = 'hazard';
-                    hazardAppearTime = now;
-                    statusPill.innerText = 'PORTIER ZWAAIT OPEN!';
-                    statusPill.style.color = '#ffffff';
-                    statusPill.style.borderColor = '#ef4444';
-                    mainBtn.className = 'bz-action-btn bz-btn-brake';
-                    mainBtn.innerText = 'REM NU!';
-                    swerveBtn.style.background = '#0284c7';
-                    swerveBtn.style.color = '#ffffff';
+                const elapsed = now - stateStartTime;
+                if (!doorIsOpen && elapsed >= triggerDelay - 700) {
+                    parkedCars[targetCarIndex].hintActive = true;
                 }
-            } else if (state === 'hazard') {
-                const vMs = currentSpeed / 3.6;
-                playerProgressDist += vMs * dt;
-                roadScroll = (roadScroll + vMs * dt * 1.1) % 12;
-                doorOpenAngle = Math.min(1, doorOpenAngle + 7 * dt);
-                parkedCars.forEach(c => { c.dist -= vMs * dt; });
-                rearCarDist -= (13.5 - vMs) * dt;
-
-                if (playerProgressDist >= obstacleDist) {
-                    reactionMs = Math.round(now - hazardAppearTime);
-                    chosenAction = 'Niet gereageerd';
-                    crashReason = 'door';
-                    impactSpeedKmh = Math.round(currentSpeed);
-                    currentSpeed = 0;
-                    state = 'finished';
-                    showResults();
+                if (!doorIsOpen && elapsed >= triggerDelay) {
+                    parkedCars[targetCarIndex].dist = triggerDist;
+                    doorIsOpen = true;
+                    doorOpenedTime = now;
+                    speedAtDoorOpen = currentSpeed;
                 }
-            } else if (state === 'braking' || state === 'swerving') {
-                const effectiveDecel = (state === 'swerving') ? 2.2 : ((selectedSpeed > 30) ? selectedDecel * 0.88 : selectedDecel);
-                const vMs = currentSpeed / 3.6;
-                const newVMs = Math.max(0, vMs - effectiveDecel * dt);
-                playerProgressDist += ((vMs + newVMs) / 2) * dt;
-                currentSpeed = newVMs * 3.6;
-                roadScroll = (roadScroll + newVMs * dt * 1.1) % 12;
-                doorOpenAngle = Math.min(1, doorOpenAngle + 7 * dt);
-                parkedCars.forEach(c => { c.dist -= newVMs * dt; });
-                rearCarDist -= (13.5 - newVMs) * dt;
 
-                if (currentSpeed <= 0.3 || (state === 'swerving' && playerProgressDist > obstacleDist + 4)) {
-                    currentSpeed = 0;
-                    state = 'finished';
-                    showResults();
+                if (doorIsOpen) {
+                    doorOpenAngle = Math.min(1, doorOpenAngle + 7.5 * dt);
+                    const targetCar = parkedCars[targetCarIndex];
+
+                    if (hasSwerved && rearCarDist < 7.5 && rearCarDist > -2.5) {
+                        crashType = 'rear_car';
+                        impactSpeed = Math.max(Math.round(currentSpeed), 42);
+                        currentSpeed = 0;
+                        state = 'finished';
+                        showResults();
+                    } else if (!hasSwerved && targetCar.dist <= 1.2 && targetCar.dist >= -1.2) {
+                        if (currentSpeed > 3) {
+                            crashType = 'door';
+                            impactSpeed = Math.round(currentSpeed);
+                            currentSpeed = 0;
+                            state = 'finished';
+                            showResults();
+                        }
+                    } else if (targetCar.dist < -1.5 || (isHoldingBrake && currentSpeed <= 0.5 && targetCar.dist > 1.2)) {
+                        currentSpeed = 0;
+                        state = 'finished';
+                        showResults();
+                    }
                 }
             }
 
-            drawHud(now);
-            requestAnimationFrame(hudLoop);
+            drawCockpit(now);
+            requestAnimationFrame(cockpitLoop);
         }
 
-        initParkedCars();
-        requestAnimationFrame(hudLoop);
+        initCars();
+        requestAnimationFrame(cockpitLoop);
     </script>
 </body>
 </html>
