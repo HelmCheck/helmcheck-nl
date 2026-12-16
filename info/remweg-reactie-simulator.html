@@ -513,20 +513,6 @@
         });
 
         function drawCockpit(now) {
-
-
-
-            // Vinger naar beneden trekken op het scherm = direct remmen!
-
-        window.addEventListener('mouseup', function() {
-            if (isTouchingCanvas) {
-                isTouchingCanvas = false;
-                isHoldingGas = false;
-                if (isHoldingBrake) setBrake(false);
-            }
-        });
-
-        function drawCockpit(now) {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const rect = canvas.getBoundingClientRect();
             if (canvas.width !== Math.round(rect.width * dpr)) {
@@ -1060,7 +1046,6 @@
 
         initWorld();
         requestAnimationFrame(cockpitLoop);
-        }
     </script>
 </body>
 </html>
