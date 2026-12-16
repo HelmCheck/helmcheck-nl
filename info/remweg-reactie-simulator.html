@@ -26,7 +26,7 @@
         .bz-opt-title { font-weight: 800; font-size: 14px; color: #0f172a; display: block; }
         .bz-opt-sub { font-size: 12px; color: #475569; margin-top: 2px; display: block; }
         .bz-cockpit { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #0f172a; border: 2px solid #1e293b; box-shadow: 0 18px 36px rgba(2, 6, 23, 0.3); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-        #bzHudCanvas { display: block; width: 100%; height: 420px; }
+        #bzHudCanvas { display: block; width: 100%; height: 420px; touch-action: none; }
         .bz-controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; margin-top: 12px; }
         .bz-action-btn { width: 100%; padding: 16px 10px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; transition: transform 0.06s, background 0.12s; font-family: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .bz-action-btn:active { transform: scale(0.98); }
@@ -310,7 +310,7 @@
             const now = performance.now();
             resetGame();
             state = 'driving';
-            currentSpeed = selectedSpeed * 0.7;
+            currentSpeed = 0;
             stateStartTime = now;
             triggerDelay = 4000 + Math.random() * 8000; // minimaal 4 sec, maximaal 12 sec
 
@@ -451,23 +451,76 @@
         let touchStartY = 0;
         let isTouchingCanvas = false;
 
-        canvas.addEventListener('pointerdown', function(e) {
-            e.preventDefault();
+        function onTouchStartHud(clientX, clientY) {
             if (state === 'idle' || state === 'finished') {
                 startDrive();
                 return;
             }
             isTouchingCanvas = true;
-            touchStartX = e.clientX;
-            touchStartY = e.clientY;
+            touchStartX = clientX;
+            touchStartY = clientY;
             isHoldingGas = true;
             if (isHoldingBrake) setBrake(false);
+        }
+
+        function onTouchMoveHud(clientX, clientY) {
+            if (!isTouchingCanvas || state !== 'driving') return;
+            const dx = clientX - touchStartX;
+            const dy = clientY - touchStartY;
+
+            if (dx < -12) {
+                targetLaneOffset = Math.max(-1.15, Math.min(0, (dx / 80) - 0.08));
+                if (targetLaneOffset < -0.2) {
+                    hasSwerved = true;
+                    if (doorIsOpen && firstReactionMs === null) {
+                        firstReactionMs = Math.round(performance.now() - doorOpenedTime);
+                    }
+                }
+            } else if (dx > 12) {
+                targetLaneOffset = Math.min(0, targetLaneOffset + 0.09);
+                if (targetLaneOffset >= -0.1) hasSwerved = false;
+            }
+
+            if (dy > 22) {
+                if (!isHoldingBrake) setBrake(true);
+            } else if (dy < 8 && isHoldingBrake) {
+                setBrake(false);
+                isHoldingGas = true;
+            }
+        }
+
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            if (e.touches.length > 0) onTouchStartHud(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            if (e.touches.length > 0) onTouchMoveHud(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            isTouchingCanvas = false;
+            isHoldingGas = false;
+            if (isHoldingBrake) setBrake(false);
+        }, { passive: false });
+
+        canvas.addEventListener('mousedown', function(e) {
+            onTouchStartHud(e.clientX, e.clientY);
         });
 
-        canvas.addEventListener('pointermove', function(e) {
-            if (!isTouchingCanvas || state !== 'driving') return;
-            const dx = e.clientX - touchStartX;
-            const dy = e.clientY - touchStartY;
+        window.addEventListener('mousemove', function(e) {
+            if (isTouchingCanvas) onTouchMoveHud(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mouseup', function() {
+            if (isTouchingCanvas) {
+                isTouchingCanvas = false;
+                isHoldingGas = false;
+                if (isHoldingBrake) setBrake(false);
+            }
+        });
 
             // Zijwaarts slepen met je vinger stuurt de fiets vloeiend
             const steerNorm = Math.max(-1.15, Math.min(0, (dx / 85) - 0.1));
@@ -525,6 +578,37 @@
             const bottomHalfW = Math.min(w * 0.36, 195);
             const topHalfW = bottomHalfW * 0.11;
 
+                        // Nederlands weiland links naast de 50 km/u weg
+            ctx.fillStyle = isWet ? '#14532d' : '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY);
+            ctx.lineTo(centerX - topHalfW, horizonY);
+            ctx.lineTo(centerX - bottomHalfW, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Houten weidehekwerk met meebewegende paaltjes en dwarsliggers links
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(centerX - topHalfW * 1.06, horizonY - 2);
+            ctx.lineTo(centerX - bottomHalfW * 1.06, h - 22);
+            ctx.moveTo(centerX - topHalfW * 1.06, horizonY - 5);
+            ctx.lineTo(centerX - bottomHalfW * 1.06, h - 36);
+            ctx.stroke();
+
+            for (let i = 0; i < 14; i++) {
+                const rawT = ((i + roadScroll) % 14) / 14;
+                const perspT = rawT * rawT;
+                const py = horizonY + (h - horizonY) * perspT;
+                const halfW = topHalfW + (bottomHalfW - topHalfW) * perspT;
+                const px = centerX - halfW * 1.06 - (2 + perspT * 4);
+                const postH = 6 + perspT * 28;
+                ctx.fillStyle = '#451a03';
+                ctx.fillRect(px, py - postH, 2.5 + perspT * 4, postH);
+            }
+            
             // 50 km/u Tweebaans Rijbaan links
             ctx.fillStyle = isWet ? '#1e293b' : '#334155';
             ctx.beginPath();
@@ -700,9 +784,10 @@
             }
 
             // Tegenligger op de linker 50 km/u rijbaan (komt van voren met brandende koplampen)
-            if (oncomingCar.dist > -4 && oncomingCar.dist < maxView) {
+            // Tegenligger op de linker 50 km/u rijbaan (rijdt vloeiend voorbij tot onder uit beeld)
+            if (oncomingCar.dist > -12 && oncomingCar.dist < maxView) {
                 const norm = 1 - (oncomingCar.dist / maxView);
-                const p = norm * norm;
+                const p = Math.max(0, norm * norm);
                 const ocY = horizonY + (eyeY - horizonY) * p;
                 const halfW = topHalfW + (bottomHalfW - topHalfW) * p;
                 const ocW = halfW * 0.46;
@@ -716,14 +801,13 @@
                 ctx.beginPath();
                 ctx.roundRect(ocX + ocW * 0.12, ocY - ocH, ocW * 0.76, ocH * 0.46, 3 + p * 5);
                 ctx.fill();
-                // Voorruit
                 ctx.fillStyle = '#38bdf8';
                 ctx.fillRect(ocX + ocW * 0.18, ocY - ocH * 0.9, ocW * 0.64, ocH * 0.32);
-                // Felle koplampen
+
                 ctx.fillStyle = '#fef08a';
                 ctx.beginPath();
-                ctx.arc(ocX + ocW * 0.18, ocY - ocH * 0.32, 2 + p * 5, 0, Math.PI * 2);
-                ctx.arc(ocX + ocW * 0.82, ocY - ocH * 0.32, 2 + p * 5, 0, Math.PI * 2);
+                ctx.arc(ocX + ocW * 0.2, ocY - ocH * 0.28, 2 + p * 4.5, 0, Math.PI * 2);
+                ctx.arc(ocX + ocW * 0.8, ocY - ocH * 0.28, 2 + p * 4.5, 0, Math.PI * 2);
                 ctx.fill();
             }
 
@@ -865,19 +949,22 @@
             }
 
             // Responsieve start-instructie (past altijd 100% op elk telefoonscherm)
-            if (state === 'idle') {
-                ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+             if (state === 'idle') {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.76)';
                 ctx.fillRect(0, 0, w, h);
-                const titleSize = Math.max(13, Math.min(18, Math.floor(w / 24)));
-                const subSize = Math.max(11, Math.min(14, Math.floor(w / 32)));
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold ' + titleSize + 'px sans-serif';
+                ctx.font = 'bold 16px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Check je spiegel links & let op de auto\'s rechts', w * 0.5, h * 0.44);
+                ctx.fillText('Check je spiegel links', w * 0.5, h * 0.38);
+                ctx.fillText('& let op de auto\'s rechts', w * 0.5, h * 0.38 + 22);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.fillText('Sleep met je vinger over dit scherm', w * 0.5, h * 0.38 + 50);
                 ctx.fillStyle = '#cbd5e1';
-                ctx.font = subSize + 'px sans-serif';
-                ctx.fillText('Sleep met je vinger of gebruik pijltjes (⬆️ ⬇️ ⬅️ ➡️)', w * 0.5, h * 0.44 + 24);
+                ctx.font = '12px sans-serif';
+                ctx.fillText('of gebruik pijltjestoetsen (⬆️ ⬇️ ⬅️ ➡️)', w * 0.5, h * 0.38 + 70);
             }
+            
 
             ctx.restore();
         }
@@ -892,13 +979,26 @@
             if (state === 'driving') {
                 if (isHoldingBrake) {
                     brakeHoldDuration += dt;
-                    const ramp = Math.min(1.15, 0.55 + brakeHoldDuration * 0.9);
-                    const baseDecel = (selectedSpeed > 30) ? selectedDecel * 0.88 : selectedDecel;
-                    currentSpeed = Math.max(0, currentSpeed - (baseDecel * ramp * 3.6) * dt);
-                } else if (isHoldingGas) {
-                    currentSpeed += (selectedSpeed - currentSpeed) * 3.5 * dt;
+                    // Remblokken grijpen eerst aan (0.15s) en bouwen daarna stevige remdruk op
+                    const brakeGrip = Math.min(1.2, 0.35 + brakeHoldDuration * 1.6);
+                    const baseDecel = (selectedSpeed > 30) ? selectedDecel * 0.85 : selectedDecel;
+                    currentSpeed = Math.max(0, currentSpeed - (baseDecel * brakeGrip * 3.6) * dt);
                 } else {
-                    currentSpeed += (selectedSpeed - currentSpeed) * 2.1 * dt;
+                    // Realistische massatraagheid: van 0 naar 7 km/u kost meer kracht dan zodra de motor meehelpt
+                    const isHeavyFatbike = selectedBikeName.toLowerCase().includes('fatbike');
+                    let accelRate = 0;
+
+                    if (currentSpeed < 7) {
+                        accelRate = isHeavyFatbike ? 6.5 : 8.5; // rustig op gang komen vanuit stilstand
+                    } else if (currentSpeed < 16) {
+                        accelRate = isHoldingGas ? 16.0 : 12.0; // trapondersteuning pakt krachtig op
+                    } else {
+                        accelRate = isHoldingGas ? 11.5 : 7.5; // doortrekken naar topsnelheid
+                    }
+
+                    if (currentSpeed < selectedSpeed) {
+                        currentSpeed = Math.min(selectedSpeed, currentSpeed + accelRate * dt);
+                    }
                 }
 
                 const vMs = currentSpeed / 3.6;
@@ -913,6 +1013,12 @@
                     hs.dist -= vMs * dt;
                     if (hs.dist < -8) hs.dist += 100;
                 });
+
+                // Tegenligger rijdt vloeiend door tot onder uit beeld (dist = -12)
+                oncomingCar.dist -= (oncomingCar.speedMs + vMs) * dt;
+                if (oncomingCar.dist < -12) {
+                    oncomingCar.dist = 65 + Math.random() * 45;
+                }
 
                 // Tegenligger op 50 km/u weg (komt met 50 km/u + jouw snelheid naar voren!)
                 oncomingCar.dist -= (oncomingCar.speedMs + vMs) * dt;
