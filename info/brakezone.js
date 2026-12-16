@@ -1,4 +1,4 @@
-/* BrakeZone Cockpit v7.0 – Sub-Pixel High-Detail Engine (Deel 1/8) */
+/* BrakeZone Cockpit v8.0 – Ultra-Detail 1.45m Ooghoogte & Doorlopende Rit (Deel 1/12) */
 (function () {
   const canvas = document.getElementById('bzHudCanvas');
   if (!canvas) return;
@@ -35,10 +35,12 @@
   let currentBrakeRatio = 0;
   let roadScroll = 0;
 
-  let scenarioType = 'door'; // 'door' | 'zebra_cross' | 'zebra_empty'
-  let scenarioTriggered = false;
-  let minRideTime = 0;
+  // Doorlopende rit: eerst optioneel zebrapad, daarna altijd het portier-scenario
+  let zebraCompleted = false;
+  let doorTriggered = false;
   let stateStartTime = 0;
+  let zebraTriggerTime = 0;
+  let doorMinTime = 0;
   let hazardOpenedTime = 0;
   let speedAtHazard = 0;
   let firstReactionMs = null;
@@ -47,9 +49,10 @@
   let targetLaneOffset = 0;
   let hasSwerved = false;
 
-  let parkedCars = [];
+  let parkedVehicles = [];
   let houses = [];
   let parkTrees = [];
+  let fencePosts = [];
   let raindrops = [];
   let targetCarIndex = -1;
   let doorOpenAngle = 0;
@@ -61,7 +64,8 @@
     pedX: 1.32,
     pedWalkPhase: 0,
     pedColor: '#0284c7',
-    crossed: false
+    crossed: false,
+    clearedByPlayer: false
   };
 
   let rearCars = [];
@@ -71,7 +75,7 @@
   let crashType = '';
   let impactSpeed = 0;
   let hornVisualTimer = 0;
-
+    /* BrakeZone Cockpit v8.0 – Deel 2/12 */
   function playCarHorn() {
     hornVisualTimer = 1.3;
     try {
@@ -100,23 +104,19 @@
 
   function initRain() {
     raindrops = [];
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 85; i++) {
       raindrops.push({
         x: Math.random(),
         y: Math.random(),
         len: 12 + Math.random() * 14,
-        speed: 1.6 + Math.random() * 0.9
+        speed: 1.65 + Math.random() * 0.95
       });
     }
   }
 
-  function initWorld() {
-    parkedCars = [];
-    houses = [];
-    parkTrees = [];
-    targetCarIndex = -1;
-    doorOpenAngle = 0;
-
+  function createVehicleSpec(index) {
+    // Ca. 1 op 60 kans op een hoge bestelbus (en minstens 1 busje in de straat voor realistisch zichtblokkade-effect)
+    const isVan = (Math.random() < (1 / 60)) || (index === 5);
     const carPalette = [
       { body: '#f8fafc', mid: '#e2e8f0', dark: '#94a3b8', trim: '#1e293b' },
       { body: '#334155', mid: '#1e293b', dark: '#0f172a', trim: '#020617' },
@@ -125,6 +125,31 @@
       { body: '#1e293b', mid: '#0f172a', dark: '#020617', trim: '#000000' },
       { body: '#991b1b', mid: '#7f1d1d', dark: '#450a0a', trim: '#0f172a' }
     ];
+    const vanPalette = [
+      { body: '#ffffff', mid: '#e2e8f0', dark: '#94a3b8', trim: '#1e293b' },
+      { body: '#cbd5e1', mid: '#94a3b8', dark: '#475569', trim: '#0f172a' },
+      { body: '#1e293b', mid: '#0f172a', dark: '#020617', trim: '#000000' }
+    ];
+    const pal = isVan ? vanPalette[index % vanPalette.length] : carPalette[index % carPalette.length];
+    return {
+      dist: 10 + index * 11.5,
+      isVan: isVan,
+      body: pal.body,
+      mid: pal.mid,
+      dark: pal.dark,
+      trim: pal.trim,
+      hintActive: false
+    };
+  }
+
+  function initWorld() {
+    parkedVehicles = [];
+    houses = [];
+    parkTrees = [];
+    fencePosts = [];
+    targetCarIndex = -1;
+    doorOpenAngle = 0;
+
     const brickPalette = [
       { main: '#9a3412', shade: '#7c2d12', roof: '#1e293b' },
       { main: '#7c2d12', shade: '#581c0c', roof: '#0f172a' },
@@ -132,19 +157,11 @@
       { main: '#881337', shade: '#4c0519', roof: '#1e293b' }
     ];
 
-    for (let i = 0; i < 12; i++) {
-      const pal = carPalette[i % carPalette.length];
-      parkedCars.push({
-        dist: 10 + i * 11.5,
-        body: pal.body,
-        mid: pal.mid,
-        dark: pal.dark,
-        trim: pal.trim,
-        hintActive: false
-      });
+    for (let i = 0; i < 14; i++) {
+      parkedVehicles.push(createVehicleSpec(i));
     }
 
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 14; i++) {
       const bp = brickPalette[i % brickPalette.length];
       houses.push({
         dist: 6 + i * 10,
@@ -156,8 +173,12 @@
       });
     }
 
-    // Gedetailleerde parkbomen links in het park (verschillende dieptes en groottes)
-    for (let i = 0; i < 16; i++) {
+    // Vaste wereld-coördinaten voor de hekpalen langs het park (glijden nooit meer!)
+    for (let i = 0; i < 36; i++) {
+      fencePosts.push({ dist: 2 + i * 4.0 });
+    }
+
+    for (let i = 0; i < 18; i++) {
       parkTrees.push({
         dist: 4 + i * 7.5,
         lateral: 1.25 + (i % 3) * 0.45 + Math.random() * 0.25,
@@ -178,9 +199,8 @@
       { dist: 132, speedMs: 13.8, braking: false, body: '#0f172a', dark: '#020617' }
     ];
 
-    const r = Math.random();
-    scenarioType = r < 0.5 ? 'door' : (r < 0.8 ? 'zebra_cross' : 'zebra_empty');
-    scenarioTriggered = false;
+    zebraCompleted = false;
+    doorTriggered = false;
     zebra = {
       active: false,
       dist: 140,
@@ -188,12 +208,13 @@
       pedX: 1.32,
       pedWalkPhase: 0,
       pedColor: '#0284c7',
-      crossed: false
+      crossed: false,
+      clearedByPlayer: false
     };
 
     initRain();
   }
-    /* BrakeZone Cockpit v7.0 – Deel 2/8 */
+    /* BrakeZone Cockpit v8.0 – Deel 3/12 */
   window.selectBike = function (el) {
     if (state === 'driving') return;
     document.querySelectorAll('#bikeChoice .bz-opt').forEach(b => b.classList.remove('active'));
@@ -243,7 +264,8 @@
     state = 'driving';
     currentSpeed = 0;
     stateStartTime = now;
-    minRideTime = 3500 + Math.random() * 4500;
+    zebraTriggerTime = 2400 + Math.random() * 2000;
+    doorMinTime = 7800 + Math.random() * 3500;
 
     if (startBtn) startBtn.style.display = 'none';
     if (leftBtn) leftBtn.style.display = 'block';
@@ -260,7 +282,7 @@
         brakeBtn.className = 'bz-action-btn bz-btn-brake-active';
         brakeBtn.innerText = '🛑 REMT...';
       }
-      if (scenarioTriggered && firstReactionMs === null) {
+      if (doorTriggered && firstReactionMs === null) {
         firstReactionMs = Math.round(performance.now() - hazardOpenedTime);
       }
     } else {
@@ -278,7 +300,7 @@
     targetLaneOffset = Math.max(-1.15, targetLaneOffset - 0.6);
     if (targetLaneOffset < -0.2) {
       hasSwerved = true;
-      if (scenarioTriggered && firstReactionMs === null) {
+      if (doorTriggered && firstReactionMs === null) {
         firstReactionMs = Math.round(performance.now() - hazardOpenedTime);
       }
     }
@@ -347,7 +369,7 @@
       targetLaneOffset = Math.max(-1.15, Math.min(0, (dx / 80) - 0.08));
       if (targetLaneOffset < -0.2) {
         hasSwerved = true;
-        if (scenarioTriggered && firstReactionMs === null) {
+        if (doorTriggered && firstReactionMs === null) {
           firstReactionMs = Math.round(performance.now() - hazardOpenedTime);
         }
       }
@@ -390,7 +412,7 @@
       if (isHoldingBrake) setBrake(false);
     }
   });
-    /* BrakeZone Cockpit v7.0 – Deel 3/8 */
+    /* BrakeZone Cockpit v8.0 – Deel 4/12 */
   function showResults() {
     const box = document.getElementById('bzResultBox');
     const title = document.getElementById('bzResTitle');
@@ -433,16 +455,8 @@
         : '<strong>🪖 Verschil van een fietshelm (EN 1078):</strong> Bij een klap tegen een autodeur verlaagt een fietshelm de kans op ernstig hersenletsel met ruim 60%.';
     } else {
       box.className = 'result res-groen';
-      if (scenarioType === 'zebra_cross') {
-        title.innerText = '✅ NETJES GESTOPT VOOR HET ZEBRAPAD!';
-        sub.innerText = 'Je zag het zebrapad en de remmende auto\'s op tijd aankomen op ' + selectedWeather.toLowerCase() + '.';
-      } else if (scenarioType === 'zebra_empty') {
-        title.innerText = '✅ VEILIG DOORGEREDEN BIJ HET ZEBRAPAD!';
-        sub.innerText = 'Goed geanticipeerd bij het oversteekpad richting het park op ' + selectedWeather.toLowerCase() + '.';
-      } else {
-        title.innerText = hasSwerved ? '✅ VEILIG ONTWEKEN EN DOORGEREDEN!' : '✅ OP TIJD GEREMD EN VEILIG!';
-        sub.innerText = 'Uitstekend geanticipeerd en gereageerd op ' + selectedWeather.toLowerCase() + '!';
-      }
+      title.innerText = hasSwerved ? '✅ VEILIG ONTWEKEN EN DOORGEREDEN!' : '✅ OP TIJD GEREMD EN VEILIG!';
+      sub.innerText = 'Uitstekend geanticipeerd en gereageerd op ' + selectedWeather.toLowerCase() + '!';
       ghostBox.style.display = 'none';
     }
 
@@ -464,13 +478,13 @@
   }
 
   function drawSoftCloud(x, y, scale) {
-    const grad = ctx.createRadialGradient(x + 15 * scale, y - 4 * scale, 2, x + 15 * scale, y, 36 * scale);
-    grad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
-    grad.addColorStop(0.65, 'rgba(241, 245, 249, 0.65)');
+    const grad = ctx.createRadialGradient(x + 15 * scale, y - 4 * scale, 2, x + 15 * scale, y, 38 * scale);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+    grad.addColorStop(0.6, 'rgba(241, 245, 249, 0.65)');
     grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.ellipse(x + 15 * scale, y, 38 * scale, 16 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 15 * scale, y, 40 * scale, 17 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -488,9 +502,9 @@
     ctx.scale(dpr, dpr);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-        /* BrakeZone Cockpit v7.0 – Deel 4/8 */
+
     if (state === 'driving' && currentSpeed > 15) {
-      const vib = (currentSpeed / 38) * (isHoldingBrake ? 1.5 : 0.45);
+      const vib = (currentSpeed / 38) * (isHoldingBrake ? 1.4 : 0.4);
       ctx.translate((Math.random() - 0.5) * vib, (Math.random() - 0.5) * vib);
     }
 
@@ -498,40 +512,41 @@
     const h = rect.height;
     const isWet = selectedWeather.includes('Nat');
 
-    // Lucht & Zachte wolken
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.27);
+    // Lucht & Wolken (groter en lager door realistische 1.45m fiets-ooghoogte)
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.45);
     skyGrad.addColorStop(0, isWet ? '#0f172a' : '#0369a1');
-    skyGrad.addColorStop(0.55, isWet ? '#334155' : '#38bdf8');
+    skyGrad.addColorStop(0.6, isWet ? '#334155' : '#38bdf8');
     skyGrad.addColorStop(1, isWet ? '#64748b' : '#e0f2fe');
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, w, h * 0.27);
+    ctx.fillRect(0, 0, w, h * 0.45);
 
     if (!isWet) {
-      drawSoftCloud(w * 0.14, h * 0.08, 0.95);
-      drawSoftCloud(w * 0.58, h * 0.06, 1.15);
-      drawSoftCloud(w * 0.82, h * 0.11, 0.8);
+      drawSoftCloud(w * 0.14, h * 0.14, 1.05);
+      drawSoftCloud(w * 0.56, h * 0.11, 1.25);
+      drawSoftCloud(w * 0.82, h * 0.18, 0.9);
     }
 
-    const horizonY = h * 0.25;
+    // Realistisch 1.45m zadel-ooghoogteperspectief (horizon op 43% van het scherm)
+    const horizonY = h * 0.43;
     const centerX = w * 0.38;
-    const bottomHalfW = Math.min(w * 0.36, 195);
-    const topHalfW = bottomHalfW * 0.11;
-    const eyeY = h - 50;
+    const bottomHalfW = Math.min(w * 0.38, 210);
+    const topHalfW = bottomHalfW * 0.085;
+    const eyeY = h - 46;
     const maxView = 72;
-
+        /* BrakeZone Cockpit v8.0 – Deel 5/12 */
     // Achtergrond-bosrand aan de horizon
-    for (let tx = 0; tx < w; tx += 14) {
-      const th = 8 + ((tx * 13) % 11);
+    for (let tx = 0; tx < w; tx += 13) {
+      const th = 9 + ((tx * 17) % 12);
       ctx.fillStyle = isWet ? '#062c16' : '#14532d';
       ctx.beginPath();
-      ctx.arc(tx + 7, horizonY - 1, th, 0, Math.PI * 2);
+      ctx.arc(tx + 6.5, horizonY - 1, th, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Stadspark links met glooiend grasverloop
     const parkGrad = ctx.createLinearGradient(0, horizonY, centerX - bottomHalfW, h);
     parkGrad.addColorStop(0, isWet ? '#0f3d22' : '#15803d');
-    parkGrad.addColorStop(0.5, isWet ? '#14532d' : '#16a34a');
+    parkGrad.addColorStop(0.55, isWet ? '#14532d' : '#16a34a');
     parkGrad.addColorStop(1, isWet ? '#052e16' : '#22c55e');
     ctx.fillStyle = parkGrad;
     ctx.beginPath();
@@ -542,7 +557,7 @@
     ctx.closePath();
     ctx.fill();
 
-    // Parkpad dat bij het zebrapad door het hekwerk het park in loopt
+    // Bereken perspectief van het zebrapad (indien actief)
     let zebraPerspP = -1;
     let zebraScreenY = 0;
     let zebraHalfW = 0;
@@ -552,7 +567,8 @@
       zebraScreenY = horizonY + (eyeY - horizonY) * zebraPerspP;
       zebraHalfW = topHalfW + (bottomHalfW - topHalfW) * zebraPerspP;
 
-      const pathH = 7 + zebraPerspP * 24;
+      // Parkpad dat door een opening in het hekwerk het park in loopt
+      const pathH = 6 + zebraPerspP * 22;
       const fenceEdgeX = centerX - zebraHalfW * 1.04;
       const pathGrad = ctx.createLinearGradient(0, zebraScreenY - pathH, fenceEdgeX, zebraScreenY);
       pathGrad.addColorStop(0, isWet ? '#475569' : '#cbd5e1');
@@ -560,23 +576,25 @@
       ctx.fillStyle = pathGrad;
       ctx.beginPath();
       ctx.moveTo(0, zebraScreenY - pathH * 0.65);
-      ctx.lineTo(fenceEdgeX, zebraScreenY - pathH * 0.5);
-      ctx.lineTo(fenceEdgeX, zebraScreenY + pathH * 0.5);
+      ctx.lineTo(fenceEdgeX, zebraScreenY - pathH * 0.48);
+      ctx.lineTo(fenceEdgeX, zebraScreenY + pathH * 0.48);
       ctx.lineTo(0, zebraScreenY + pathH * 0.85);
       ctx.closePath();
       ctx.fill();
     }
 
-    // Houten parkhekwerk met opening ter hoogte van het parkpad/zebrapad
+    // Houten parkhekwerk (dwarsliggers met opening bij parkpad)
     ctx.strokeStyle = '#78350f';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     if (zebraPerspP > 0 && zebraPerspP < 1) {
-      const gapHalf = 10 + zebraPerspP * 26;
+      const gapHalf = 9 + zebraPerspP * 24;
       const topGapY = Math.max(horizonY, zebraScreenY - gapHalf);
       const botGapY = Math.min(h - 22, zebraScreenY + gapHalf);
-      const topGapX = centerX - (topHalfW + (bottomHalfW - topHalfW) * ((topGapY - horizonY) / (h - horizonY))) * 1.06;
-      const botGapX = centerX - (topHalfW + (bottomHalfW - topHalfW) * ((botGapY - horizonY) / (h - horizonY))) * 1.06;
+      const topT = (topGapY - horizonY) / (h - horizonY);
+      const botT = (botGapY - horizonY) / (h - horizonY);
+      const topGapX = centerX - (topHalfW + (bottomHalfW - topHalfW) * topT) * 1.06;
+      const botGapX = centerX - (topHalfW + (bottomHalfW - topHalfW) * botT) * 1.06;
 
       ctx.moveTo(centerX - topHalfW * 1.06, horizonY - 2);
       ctx.lineTo(topGapX, topGapY - 4);
@@ -590,16 +608,19 @@
     }
     ctx.stroke();
 
-    for (let i = 0; i < 16; i++) {
-      const rawT = ((i + roadScroll) % 16) / 16;
-      const perspT = rawT * rawT;
-      const py = horizonY + (h - horizonY) * perspT;
-      if (zebraPerspP > 0 && Math.abs(py - zebraScreenY) < (10 + zebraPerspP * 24)) continue;
-      const halfW = topHalfW + (bottomHalfW - topHalfW) * perspT;
-      const px = centerX - halfW * 1.06 - (2 + perspT * 4);
-      const postH = 6 + perspT * 28;
+    // 100% stilstaande hekpalen op vaste wereld-coördinaten (glijden nooit meer!)
+    for (let i = fencePosts.length - 1; i >= 0; i--) {
+      const fp = fencePosts[i];
+      if (fp.dist < -4 || fp.dist > maxView) continue;
+      if (zebra.active && Math.abs(fp.dist - zebra.dist) < 3.6) continue;
+      const norm = 1 - fp.dist / maxView;
+      const p = norm * norm;
+      const py = horizonY + (eyeY - horizonY) * p;
+      const halfW = topHalfW + (bottomHalfW - topHalfW) * p;
+      const px = centerX - halfW * 1.06 - (1.8 + p * 3.8);
+      const postH = 6 + p * 26;
       ctx.fillStyle = '#451a03';
-      ctx.fillRect(px, py - postH, 2.2 + perspT * 3.8, postH);
+      ctx.fillRect(px, py - postH, 2.2 + p * 3.8, postH);
     }
 
     // 50 km/u Rijbaan links
@@ -637,8 +658,8 @@
     ctx.lineTo(centerX + bottomHalfW * 0.72, h);
     ctx.closePath();
     ctx.fill();
-
-    // Wegmarkeringen
+        /* BrakeZone Cockpit v8.0 – Deel 6/12 */
+    // Doorgetrokken kantlijnen & middenstrepen
     ctx.strokeStyle = 'rgba(255,255,255,0.82)';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -658,22 +679,46 @@
       ctx.fillRect(centerX + halfW * 0.21, y, 1.5 + perspT * 2, 3 + perspT * 10);
     }
 
-    // Zebrapad over de gehele breedte (sluit naadloos aan op het parkpad links!)
-    if (zebraPerspP > 0 && zebraPerspP < 1) {
-      const stripeH = 6 + zebraPerspP * 22;
-      const leftEdge = centerX - zebraHalfW * 1.02;
-      const rightEdge = centerX + zebraHalfW * 0.70;
-      const totalW = rightEdge - leftEdge;
+    // Echt perspectivisch 3D-zebrapad (elk wit vlak als trapezium meegevormd met het verdwijnpunt!)
+    if (zebra.active && zebra.dist > -6 && zebra.dist < maxView) {
+      const farDist = Math.min(maxView, zebra.dist + 2.6);
+      const nearDist = Math.max(-5, zebra.dist - 2.6);
+      const normFar = 1 - farDist / maxView;
+      const normNear = 1 - nearDist / maxView;
+      const pFar = Math.max(0, normFar * normFar);
+      const pNear = Math.max(0, normNear * normNear);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.48 + zebraPerspP * 0.5) + ')';
+      const yFar = horizonY + (eyeY - horizonY) * pFar;
+      const yNear = horizonY + (eyeY - horizonY) * pNear;
+      const halfWFar = topHalfW + (bottomHalfW - topHalfW) * pFar;
+      const halfWNear = topHalfW + (bottomHalfW - topHalfW) * pNear;
+
+      const leftFar = centerX - halfWFar * 1.00;
+      const rightFar = centerX + halfWFar * 0.70;
+      const leftNear = centerX - halfWNear * 1.00;
+      const rightNear = centerX + halfWNear * 0.70;
+
       const stripes = 9;
-      const step = totalW / stripes;
+      ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.45 + pNear * 0.5) + ')';
       for (let s = 0; s < stripes; s++) {
-        ctx.fillRect(leftEdge + s * step + step * 0.14, zebraScreenY - stripeH * 0.5, step * 0.66, stripeH);
+        const u0 = (s + 0.16) / stripes;
+        const u1 = (s + 0.84) / stripes;
+        const x0Far = leftFar + (rightFar - leftFar) * u0;
+        const x1Far = leftFar + (rightFar - leftFar) * u1;
+        const x0Near = leftNear + (rightNear - leftNear) * u0;
+        const x1Near = leftNear + (rightNear - leftNear) * u1;
+
+        ctx.beginPath();
+        ctx.moveTo(x0Far, yFar);
+        ctx.lineTo(x1Far, yFar);
+        ctx.lineTo(x1Near, yNear);
+        ctx.lineTo(x0Near, yNear);
+        ctx.closePath();
+        ctx.fill();
       }
     }
 
-    // Trottoirband, stoep & voortuinen rechts
+    // Verhoogde trottoirband, stoep & voortuintjes rechts
     ctx.fillStyle = '#cbd5e1';
     ctx.beginPath();
     ctx.moveTo(centerX + topHalfW * 1.18, horizonY);
@@ -700,7 +745,7 @@
     ctx.lineTo(centerX + bottomHalfW * 1.56, h);
     ctx.closePath();
     ctx.fill();
-        /* BrakeZone Cockpit v7.0 – Deel 5/8 */
+        /* BrakeZone Cockpit v8.0 – Deel 7/12 */
     // Sub-pixel gedetailleerde parkbomen links in het stadspark
     for (let i = parkTrees.length - 1; i >= 0; i--) {
       const tr = parkTrees[i];
@@ -710,67 +755,87 @@
       const baseY = horizonY + (eyeY - horizonY) * p;
       const halfW = topHalfW + (bottomHalfW - topHalfW) * p;
       const treeX = centerX - halfW * tr.lateral;
-      const trunkH = (22 + p * 88) * tr.scale;
-      const crownR = (15 + p * 54) * tr.scale;
+      const trunkH = (24 + p * 92) * tr.scale;
+      const crownR = (16 + p * 58) * tr.scale;
 
       // Zachte slagschaduw op het parkgras
-      const shGrad = ctx.createRadialGradient(treeX - crownR * 0.3, baseY, 1, treeX - crownR * 0.3, baseY, crownR * 1.1);
-      shGrad.addColorStop(0, 'rgba(2, 6, 23, 0.34)');
+      const shGrad = ctx.createRadialGradient(treeX - crownR * 0.32, baseY, 1, treeX - crownR * 0.32, baseY, crownR * 1.15);
+      shGrad.addColorStop(0, 'rgba(2, 6, 23, 0.36)');
       shGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
       ctx.fillStyle = shGrad;
       ctx.beginPath();
-      ctx.ellipse(treeX - crownR * 0.3, baseY, crownR * 1.1, 2.5 + p * 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(treeX - crownR * 0.32, baseY, crownR * 1.15, 2.5 + p * 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Stam met schorsverloop & hoofdtakken
-      const trunkW = 2.4 + p * 7.5;
+      // Stam met schorsverloop & wortelaanzet
+      const trunkW = 2.6 + p * 8.0;
       const barkGrad = ctx.createLinearGradient(treeX - trunkW, baseY, treeX + trunkW, baseY);
       barkGrad.addColorStop(0, '#290f02');
-      barkGrad.addColorStop(0.5, '#5c280a');
+      barkGrad.addColorStop(0.45, '#5c280a');
+      barkGrad.addColorStop(0.75, '#451a03');
       barkGrad.addColorStop(1, '#1c0a01');
       ctx.fillStyle = barkGrad;
       ctx.beginPath();
-      ctx.moveTo(treeX - trunkW * 0.7, baseY);
+      ctx.moveTo(treeX - trunkW * 0.85, baseY);
       ctx.lineTo(treeX - trunkW * 0.38, baseY - trunkH);
       ctx.lineTo(treeX + trunkW * 0.38, baseY - trunkH);
-      ctx.lineTo(treeX + trunkW * 0.7, baseY);
+      ctx.lineTo(treeX + trunkW * 0.85, baseY);
       ctx.closePath();
       ctx.fill();
 
-      // Takken in de kruin
+      // Fijne schorslijnen bij dichtbijzijnde bomen
+      if (p > 0.25) {
+        ctx.strokeStyle = 'rgba(24, 9, 1, 0.45)';
+        ctx.lineWidth = 0.8 + p * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(treeX - trunkW * 0.15, baseY - trunkH * 0.1);
+        ctx.lineTo(treeX - trunkW * 0.08, baseY - trunkH * 0.85);
+        ctx.moveTo(treeX + trunkW * 0.18, baseY - trunkH * 0.15);
+        ctx.lineTo(treeX + trunkW * 0.10, baseY - trunkH * 0.75);
+        ctx.stroke();
+      }
+
+      // Hoofdtakken in de kruin
       ctx.strokeStyle = '#3b1704';
-      ctx.lineWidth = 1 + p * 2.5;
+      ctx.lineWidth = 1.1 + p * 2.8;
       ctx.beginPath();
-      ctx.moveTo(treeX, baseY - trunkH * 0.85);
-      ctx.lineTo(treeX - crownR * 0.45, baseY - trunkH - crownR * 0.35);
-      ctx.moveTo(treeX, baseY - trunkH * 0.9);
-      ctx.lineTo(treeX + crownR * 0.4, baseY - trunkH - crownR * 0.3);
+      ctx.moveTo(treeX, baseY - trunkH * 0.84);
+      ctx.lineTo(treeX - crownR * 0.48, baseY - trunkH - crownR * 0.36);
+      ctx.moveTo(treeX, baseY - trunkH * 0.88);
+      ctx.lineTo(treeX + crownR * 0.44, baseY - trunkH - crownR * 0.32);
       ctx.stroke();
 
-      // Gelaagd bladerdak met zonlicht- en schaduwbollen
-      const cy = baseY - trunkH - crownR * 0.42;
+      // 4-laags bladerdak met diepe schaduw en zonlicht-highlights
+      const cy = baseY - trunkH - crownR * 0.44;
+      const cDeep = isWet ? '#042613' : '#052e16';
       const cDark = isWet ? '#06371b' : (tr.hueShift ? '#14532d' : '#166534');
       const cMid = isWet ? '#0f5132' : (tr.hueShift ? '#15803d' : '#16a34a');
       const cLight = isWet ? '#198754' : (tr.hueShift ? '#22c55e' : '#4ade80');
 
+      ctx.fillStyle = cDeep;
+      ctx.beginPath();
+      ctx.arc(treeX, cy + crownR * 0.22, crownR * 0.84, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = cDark;
       ctx.beginPath();
-      ctx.arc(treeX - crownR * 0.38, cy + crownR * 0.14, crownR * 0.72, 0, Math.PI * 2);
-      ctx.arc(treeX + crownR * 0.4, cy + crownR * 0.12, crownR * 0.68, 0, Math.PI * 2);
+      ctx.arc(treeX - crownR * 0.40, cy + crownR * 0.12, crownR * 0.72, 0, Math.PI * 2);
+      ctx.arc(treeX + crownR * 0.42, cy + crownR * 0.10, crownR * 0.68, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = cMid;
       ctx.beginPath();
-      ctx.arc(treeX, cy, crownR * 0.88, 0, Math.PI * 2);
-      ctx.arc(treeX - crownR * 0.25, cy - crownR * 0.22, crownR * 0.65, 0, Math.PI * 2);
+      ctx.arc(treeX, cy - crownR * 0.04, crownR * 0.86, 0, Math.PI * 2);
+      ctx.arc(treeX - crownR * 0.26, cy - crownR * 0.24, crownR * 0.64, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = cLight;
       ctx.beginPath();
-      ctx.arc(treeX + crownR * 0.24, cy - crownR * 0.32, crownR * 0.52, 0, Math.PI * 2);
+      ctx.arc(treeX + crownR * 0.24, cy - crownR * 0.34, crownR * 0.50, 0, Math.PI * 2);
+      ctx.arc(treeX - crownR * 0.10, cy - crownR * 0.42, crownR * 0.38, 0, Math.PI * 2);
       ctx.fill();
     }
-
+        /* BrakeZone Cockpit v8.0 – Deel 8/12 */
     // Ultra-gedetailleerde Nederlandse rijtjeshuizen rechts
     for (let i = houses.length - 1; i >= 0; i--) {
       const hs = houses[i];
@@ -780,44 +845,52 @@
       const baseY = horizonY + (eyeY - horizonY) * p;
       const gardenX = centerX + (topHalfW + (bottomHalfW - topHalfW) * p) * 1.56;
       const houseX = gardenX + 10 + p * 38;
-      const houseW = 40 + p * 150;
-      const houseH = 36 + p * 144;
+      const houseW = 42 + p * 155;
+      const houseH = 38 + p * 148;
 
-      // Voortuinheg met lichtrand
-      ctx.fillStyle = '#14532d';
-      ctx.fillRect(gardenX + 2, baseY - (6 + p * 17), 8 + p * 28, 6 + p * 17);
+      // Voortuinheg met diepteschaduw en frisse bovenrand
+      const hedgeH = 6.5 + p * 18;
+      const hedgeW = 9 + p * 29;
+      ctx.fillStyle = '#052e16';
+      ctx.fillRect(gardenX + 2, baseY - hedgeH, hedgeW, hedgeH);
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(gardenX + 2, baseY - hedgeH, hedgeW * 0.85, hedgeH * 0.9);
       ctx.fillStyle = '#22c55e';
-      ctx.fillRect(gardenX + 2, baseY - (6 + p * 17), 8 + p * 28, 1.5 + p * 3);
+      ctx.fillRect(gardenX + 2, baseY - hedgeH, hedgeW, 1.5 + p * 3);
 
-      // Bakstenen gevel met diepteschaduw
+      // Bakstenen gevel met schaduwverloop
       const wallGrad = ctx.createLinearGradient(houseX, baseY - houseH, houseX + houseW, baseY);
       wallGrad.addColorStop(0, hs.main);
       wallGrad.addColorStop(1, hs.shade);
       ctx.fillStyle = wallGrad;
       ctx.fillRect(houseX, baseY - houseH, houseW, houseH);
 
-      // Subtiele baksteen-voeglijnen bij dichtbijzijnde huizen
-      if (p > 0.25) {
+      // Subtiele baksteen-voeglijnen & regenpijp
+      if (p > 0.22) {
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
-        ctx.lineWidth = 0.75;
-        const rowStep = 3.5 + p * 5;
+        ctx.lineWidth = 0.7;
+        const rowStep = 3.2 + p * 4.8;
         ctx.beginPath();
         for (let wy = baseY - houseH + rowStep; wy < baseY; wy += rowStep) {
           ctx.moveTo(houseX, wy);
           ctx.lineTo(houseX + houseW, wy);
         }
         ctx.stroke();
+
+        // Regenpijp langs de gevelrand
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(houseX + 1.5, baseY - houseH, 1.2 + p * 2.5, houseH);
       }
 
-      // Schoorsteen met bovenrand
+      // Schoorsteen met loodslab & bovenrand
       if (hs.hasChimney) {
         ctx.fillStyle = hs.shade;
-        ctx.fillRect(houseX + houseW * 0.22, baseY - houseH * 1.38, 4 + p * 12, 8 + p * 22);
+        ctx.fillRect(houseX + houseW * 0.22, baseY - houseH * 1.38, 4.5 + p * 12, 8 + p * 22);
         ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(houseX + houseW * 0.21, baseY - houseH * 1.39, 5 + p * 14, 1.5 + p * 2.5);
+        ctx.fillRect(houseX + houseW * 0.21, baseY - houseH * 1.39, 5.5 + p * 14, 1.5 + p * 2.5);
       }
 
-      // Puntdak met dakpan-rijen & dakgoot
+      // Puntdak met dakpan-rijen & witte dakgoot
       ctx.fillStyle = hs.roof;
       ctx.beginPath();
       ctx.moveTo(houseX - 4 * p, baseY - houseH);
@@ -826,21 +899,35 @@
       ctx.closePath();
       ctx.fill();
 
+      if (p > 0.28) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        for (let r = 0.25; r < 1; r += 0.25) {
+          const ry = baseY - houseH - (houseH * 0.35) * r;
+          const rxLeft = houseX - 4 * p + (houseW * 0.45 + 4 * p) * r;
+          const rxRight = houseX + houseW - (houseW * 0.55) * r;
+          ctx.moveTo(rxLeft, ry);
+          ctx.lineTo(rxRight, ry);
+        }
+        ctx.stroke();
+      }
+
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(houseX - 3.5 * p, baseY - houseH, houseW + 3.5 * p, 1.5 + p * 3.2);
 
-      // Voordeur met bovenlicht
+      // Voordeur met bovenlicht & klink
       const doorX = houseX + 5 + p * 12;
-      const doorW = 6 + p * 18;
+      const doorW = 6.5 + p * 18;
       const doorH = houseH * 0.35;
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(doorX, baseY - doorH, doorW, doorH);
       ctx.fillStyle = '#fef08a';
       ctx.fillRect(doorX + 1, baseY - doorH + 1, doorW - 2, doorH * 0.22);
 
-      // Ramen met witte kozijnen, kruisroeden & glasreflectie
-      const winW = 9 + p * 26;
-      const winH = 11 + p * 34;
+      // Ramen met witte kozijnen, bovenlicht-roede & diagonale glasreflectie
+      const winW = 9.5 + p * 26;
+      const winH = 11.5 + p * 34;
       const winPositions = [
         { x: houseX + 6 + p * 14, y: baseY - houseH * 0.84 },
         { x: houseX + 19 + p * 46, y: baseY - houseH * 0.44 }
@@ -849,8 +936,7 @@
         ctx.fillStyle = hs.litWindow ? '#fef08a' : '#1e293b';
         ctx.fillRect(wp.x, wp.y, winW, winH);
 
-        // Diagonale glasglans
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
         ctx.beginPath();
         ctx.moveTo(wp.x, wp.y);
         ctx.lineTo(wp.x + winW * 0.65, wp.y);
@@ -862,15 +948,15 @@
         ctx.lineWidth = 1 + p * 1.5;
         ctx.strokeRect(wp.x, wp.y, winW, winH);
         ctx.beginPath();
-        ctx.moveTo(wp.x, wp.y + winH * 0.35);
-        ctx.lineTo(wp.x + winW, wp.y + winH * 0.35);
+        ctx.moveTo(wp.x, wp.y + winH * 0.34);
+        ctx.lineTo(wp.x + winW, wp.y + winH * 0.34);
         ctx.stroke();
       });
     }
-        /* BrakeZone Cockpit v7.0 – Deel 6/8 */
-    // Ultra-gedetailleerde geparkeerde auto's in vaste vakken
-    for (let i = parkedCars.length - 1; i >= 0; i--) {
-      const car = parkedCars[i];
+    /* BrakeZone Cockpit v8.0 – Deel 9/12 */
+    // Geparkeerde personenauto's & hoge bestelbussen in vaste vakken
+    for (let i = parkedVehicles.length - 1; i >= 0; i--) {
+      const car = parkedVehicles[i];
       if (car.dist < -5 || car.dist > maxView) continue;
       if (zebra.active && Math.abs(car.dist - zebra.dist) < 9.5) continue;
 
@@ -879,16 +965,17 @@
       const carBaseY = horizonY + (eyeY - horizonY) * p;
       const halfW = topHalfW + (bottomHalfW - topHalfW) * p;
       const bayLeftX = centerX + halfW * 0.74;
-      const carW = halfW * 0.42;
-      const carH = 14 + p * 52;
+      const carW = halfW * (car.isVan ? 0.45 : 0.42);
+      // Personenauto: 1.50m (net onder 1.45m+horizon), Bestelbus: 2.05m (steekt hoog boven horizon uit!)
+      const carH = car.isVan ? (21 + p * 78) : (14.5 + p * 53);
 
-      // Vaste witte parkeervak-lijn achter deze auto
+      // Vaste witte parkeervak-lijn achter dit voertuig
       ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + p * 0.65) + ')';
       ctx.fillRect(centerX + halfW * 0.72, carBaseY + 1, halfW * 0.46, 1.5 + p * 2.5);
 
-      // Zachte slagschaduw onder de auto
-      const shGrad = ctx.createRadialGradient(bayLeftX + carW * 0.5, carBaseY, 1, bayLeftX + carW * 0.5, carBaseY, carW * 0.65);
-      shGrad.addColorStop(0, 'rgba(2, 6, 23, 0.68)');
+      // Zachte slagschaduw onder het voertuig
+      const shGrad = ctx.createRadialGradient(bayLeftX + carW * 0.5, carBaseY, 1, bayLeftX + carW * 0.5, carBaseY, carW * 0.68);
+      shGrad.addColorStop(0, 'rgba(2, 6, 23, 0.7)');
       shGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
       ctx.fillStyle = shGrad;
       ctx.fillRect(bayLeftX - 4, carBaseY - 3, carW + 8, 7);
@@ -896,74 +983,110 @@
       // Brede achterbanden met profiel
       ctx.fillStyle = '#090d16';
       ctx.beginPath();
-      ctx.roundRect(bayLeftX + carW * 0.06, carBaseY - 4.5 - p * 3, carW * 0.19, 5.5 + p * 3, 2);
-      ctx.roundRect(bayLeftX + carW * 0.75, carBaseY - 4.5 - p * 3, carW * 0.19, 5.5 + p * 3, 2);
+      ctx.roundRect(bayLeftX + carW * 0.05, carBaseY - 4.5 - p * 3.5, carW * 0.20, 5.5 + p * 3.5, 2);
+      ctx.roundRect(bayLeftX + carW * 0.75, carBaseY - 4.5 - p * 3.5, carW * 0.20, 5.5 + p * 3.5, 2);
       ctx.fill();
 
-      // Carrosserie onderbouw met metallic 3D-gradient
-      const bodyGrad = ctx.createLinearGradient(bayLeftX, carBaseY - carH * 0.6, bayLeftX + carW, carBaseY);
-      bodyGrad.addColorStop(0, car.body);
-      bodyGrad.addColorStop(0.55, car.mid);
-      bodyGrad.addColorStop(1, car.dark);
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.roundRect(bayLeftX, carBaseY - carH * 0.58, carW, carH * 0.54, 3 + p * 5);
-      ctx.fill();
+      if (car.isVan) {
+        // HOGE BESTELBUS (blokkeert zicht op de straat verderop)
+        const vanGrad = ctx.createLinearGradient(bayLeftX, carBaseY - carH, bayLeftX + carW, carBaseY);
+        vanGrad.addColorStop(0, car.body);
+        vanGrad.addColorStop(0.6, car.mid);
+        vanGrad.addColorStop(1, car.dark);
+        ctx.fillStyle = vanGrad;
+        ctx.beginPath();
+        ctx.roundRect(bayLeftX, carBaseY - carH, carW, carH * 0.96, 3.5 + p * 5);
+        ctx.fill();
 
-      // Dak & achterstijlen met glansverloop
-      const roofGrad = ctx.createLinearGradient(bayLeftX, carBaseY - carH, bayLeftX, carBaseY - carH * 0.54);
-      roofGrad.addColorStop(0, car.body);
-      roofGrad.addColorStop(1, car.mid);
-      ctx.fillStyle = roofGrad;
-      ctx.beginPath();
-      ctx.roundRect(bayLeftX + carW * 0.11, carBaseY - carH, carW * 0.78, carH * 0.46, 4 + p * 6);
-      ctx.fill();
+        // Verhoogd dakprofiel
+        ctx.fillStyle = car.dark;
+        ctx.fillRect(bayLeftX + carW * 0.08, carBaseY - carH + 1, carW * 0.84, 2 + p * 4);
 
-      // Getinte achterruit met glasreflectie & ruitenwisser
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath();
-      ctx.roundRect(bayLeftX + carW * 0.17, carBaseY - carH * 0.92, carW * 0.66, carH * 0.34, 2.5 + p * 3);
-      ctx.fill();
+        // Dubbele achterdeuren met middenspleet & scharnieren
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.lineWidth = 1 + p * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(bayLeftX + carW * 0.5, carBaseY - carH * 0.92);
+        ctx.lineTo(bayLeftX + carW * 0.5, carBaseY - carH * 0.14);
+        ctx.stroke();
 
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
-      ctx.beginPath();
-      ctx.moveTo(bayLeftX + carW * 0.19, carBaseY - carH * 0.90);
-      ctx.lineTo(bayLeftX + carW * 0.55, carBaseY - carH * 0.90);
-      ctx.lineTo(bayLeftX + carW * 0.28, carBaseY - carH * 0.60);
-      ctx.lineTo(bayLeftX + carW * 0.19, carBaseY - carH * 0.60);
-      ctx.closePath();
-      ctx.fill();
+        // Twee getinte achterruiten hoog in de deuren
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.roundRect(bayLeftX + carW * 0.11, carBaseY - carH * 0.87, carW * 0.35, carH * 0.27, 2);
+        ctx.roundRect(bayLeftX + carW * 0.54, carBaseY - carH * 0.87, carW * 0.35, carH * 0.27, 2);
+        ctx.fill();
 
-      // Linker buitenspiegel
-      ctx.fillStyle = car.mid;
-      ctx.beginPath();
-      ctx.roundRect(bayLeftX - carW * 0.09, carBaseY - carH * 0.63, carW * 0.09, carH * 0.11, 2);
-      ctx.fill();
+        // Hoog geplaatst derde remlicht
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(bayLeftX + carW * 0.42, carBaseY - carH * 0.95, carW * 0.16, 1.5 + p * 2.5);
 
-      // Achterbumper, uitlaat & Nederlandse gele kentekenplaat met blauw NL-vlak
+        // Grote bus-buitenspiegel op arm
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(bayLeftX - carW * 0.12, carBaseY - carH * 0.62, carW * 0.12, carH * 0.14);
+      } else {
+        // PERSONENAUTO
+        const bodyGrad = ctx.createLinearGradient(bayLeftX, carBaseY - carH * 0.6, bayLeftX + carW, carBaseY);
+        bodyGrad.addColorStop(0, car.body);
+        bodyGrad.addColorStop(0.55, car.mid);
+        bodyGrad.addColorStop(1, car.dark);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.roundRect(bayLeftX, carBaseY - carH * 0.58, carW, carH * 0.54, 3 + p * 5);
+        ctx.fill();
+
+        const roofGrad = ctx.createLinearGradient(bayLeftX, carBaseY - carH, bayLeftX, carBaseY - carH * 0.54);
+        roofGrad.addColorStop(0, car.body);
+        roofGrad.addColorStop(1, car.mid);
+        ctx.fillStyle = roofGrad;
+        ctx.beginPath();
+        ctx.roundRect(bayLeftX + carW * 0.11, carBaseY - carH, carW * 0.78, carH * 0.46, 4 + p * 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.roundRect(bayLeftX + carW * 0.17, carBaseY - carH * 0.92, carW * 0.66, carH * 0.34, 2.5 + p * 3);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(bayLeftX + carW * 0.19, carBaseY - carH * 0.90);
+        ctx.lineTo(bayLeftX + carW * 0.55, carBaseY - carH * 0.90);
+        ctx.lineTo(bayLeftX + carW * 0.28, carBaseY - carH * 0.60);
+        ctx.lineTo(bayLeftX + carW * 0.19, carBaseY - carH * 0.60);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = car.mid;
+        ctx.beginPath();
+        ctx.roundRect(bayLeftX - carW * 0.09, carBaseY - carH * 0.63, carW * 0.09, carH * 0.11, 2);
+        ctx.fill();
+      }
+
+      // Bumper & Nederlandse gele kentekenplaat met blauw NL-vlak
       ctx.fillStyle = car.trim;
-      ctx.fillRect(bayLeftX + carW * 0.03, carBaseY - carH * 0.16, carW * 0.94, carH * 0.12);
+      ctx.fillRect(bayLeftX + carW * 0.03, carBaseY - carH * 0.14, carW * 0.94, carH * 0.10);
       const plateX = bayLeftX + carW * 0.35;
-      const plateY = carBaseY - carH * 0.29;
+      const plateY = carBaseY - carH * 0.26;
       const plateW = carW * 0.30;
-      const plateH = carH * 0.095;
+      const plateH = carH * 0.085;
       ctx.fillStyle = '#facc15';
       ctx.fillRect(plateX, plateY, plateW, plateH);
       ctx.fillStyle = '#1d4ed8';
       ctx.fillRect(plateX, plateY, plateW * 0.16, plateH);
 
-      // LED Achterlichten (lichten fel rood op bij instappen/portier)
+      // LED Achterlichten
       ctx.fillStyle = car.hintActive ? '#ff1e1e' : '#991b1b';
       ctx.beginPath();
-      ctx.roundRect(bayLeftX + carW * 0.05, carBaseY - carH * 0.49, carW * 0.20, carH * 0.13, 2);
-      ctx.roundRect(bayLeftX + carW * 0.75, carBaseY - carH * 0.49, carW * 0.20, carH * 0.13, 2);
+      ctx.roundRect(bayLeftX + carW * 0.05, carBaseY - carH * 0.46, carW * 0.20, carH * 0.12, 2);
+      ctx.roundRect(bayLeftX + carW * 0.75, carBaseY - carH * 0.46, carW * 0.20, carH * 0.12, 2);
       ctx.fill();
 
-      // Openzwaaiend autoportier + bestuurder
+      // Openzwaaiend portier + bestuurder
       if (i === targetCarIndex && doorOpenAngle > 0.02) {
         const swingW = carW * 0.52 * doorOpenAngle;
         const doorBottomY = carBaseY - carH * 0.14;
-        const doorTopY = carBaseY - carH * 0.84;
+        const doorTopY = carBaseY - carH * 0.82;
         const doorH = doorBottomY - doorTopY;
 
         if (doorOpenAngle > 0.32) {
@@ -991,22 +1114,24 @@
         ctx.fillRect(bayLeftX - swingW, doorBottomY - doorH * 0.35, 2.5 + p * 2.2, doorH * 0.25);
       }
     }
-
-    // Overstekende voetganger op het zebrapad (alleen als hasPedestrian === true)
+    /* BrakeZone Cockpit v8.0 – Deel 10/12 */
+    // Overstekende voetganger op het zebrapad
     if (zebra.active && zebra.hasPedestrian && zebra.dist > -6 && zebra.dist < maxView) {
       const norm = 1 - zebra.dist / maxView;
       const p = norm * norm;
       const zY = horizonY + (eyeY - horizonY) * p;
       const halfW = topHalfW + (bottomHalfW - topHalfW) * p;
       const pedScreenX = centerX + halfW * zebra.pedX;
-      const pedH = 15 + p * 46;
-      const stride = Math.sin(zebra.pedWalkPhase) * (2 + p * 6.5);
+      const pedH = 16 + p * 48;
+      const stride = Math.sin(zebra.pedWalkPhase) * (2.2 + p * 6.8);
 
+      // Slagschaduw
       ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
       ctx.beginPath();
       ctx.ellipse(pedScreenX, zY, 3 + p * 7.5, 1.5 + p * 2.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Benen met schoenen
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 2 + p * 3.8;
       ctx.lineCap = 'round';
@@ -1017,18 +1142,29 @@
       ctx.lineTo(pedScreenX + stride, zY);
       ctx.stroke();
 
+      // Rugzak & jas
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(pedScreenX + (1.5 + p * 3.5), zY - pedH * 0.74, 2.5 + p * 5, pedH * 0.30, 2);
+      ctx.fill();
+
       ctx.fillStyle = zebra.pedColor;
       ctx.beginPath();
       ctx.roundRect(pedScreenX - (2.8 + p * 6.5), zY - pedH * 0.78, 5.6 + p * 13, pedH * 0.4, 2.5 + p * 3.5);
       ctx.fill();
 
+      // Hoofd & haar
       ctx.fillStyle = '#fed7aa';
       ctx.beginPath();
       ctx.arc(pedScreenX, zY - pedH * 0.89, 2.4 + p * 5.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath();
+      ctx.arc(pedScreenX + (0.6 + p * 1.4), zY - pedH * 0.91, 2.2 + p * 4.8, -0.5, Math.PI * 1.1);
+      ctx.fill();
     }
-    /* BrakeZone Cockpit v7.0 – Deel 7/8 */
-    // Tegenliggers op de linker 50 km/u rijbaan (met 3D-kleurverloop & koplamp-gloed)
+
+    // Tegenliggers op de linker 50 km/u rijbaan
     oncomingCars.forEach(oc => {
       if (oc.dist > -12 && oc.dist < maxView) {
         const norm = 1 - oc.dist / maxView;
@@ -1053,7 +1189,6 @@
         ctx.roundRect(ocX + ocW * 0.12, ocY - ocH, ocW * 0.76, ocH * 0.46, 3 + p * 5);
         ctx.fill();
 
-        // Voorruit met reflectie & grille
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
         ctx.roundRect(ocX + ocW * 0.17, ocY - ocH * 0.91, ocW * 0.66, ocH * 0.33, 2);
@@ -1064,7 +1199,6 @@
         ctx.fillStyle = '#090d16';
         ctx.fillRect(ocX + ocW * 0.32, ocY - ocH * 0.32, ocW * 0.36, ocH * 0.16);
 
-        // Koplampen + lichtgloed op het wegdek
         const lx1 = ocX + ocW * 0.2;
         const lx2 = ocX + ocW * 0.8;
         const ly = ocY - ocH * 0.28;
@@ -1086,7 +1220,7 @@
       }
     });
 
-    // Inhalende auto's vanuit linksachter (met brandende remlichten als ze stoppen voor zebrapad)
+    // Inhalende auto's vanuit linksachter
     rearCars.forEach(rc => {
       if (rc.dist <= 2 && rc.dist > -maxView) {
         const fwdDist = -rc.dist;
@@ -1123,7 +1257,6 @@
       }
     });
 
-    // Regen bij nat wegdek
     if (isWet) {
       ctx.strokeStyle = 'rgba(186, 230, 253, 0.4)';
       ctx.lineWidth = 1.2;
@@ -1137,11 +1270,13 @@
       ctx.stroke();
     }
 
+    /* BrakeZone Cockpit v8.0 – Deel 11/12 */
     // First-Person Fatbike Stuur & Cockpit
     const steerShift = playerLaneOffset * (bottomHalfW * 0.72);
     const barCenterX = centerX + bottomHalfW * 0.47 + steerShift;
     const barY = h - 40 + (isHoldingBrake ? 6 : 0);
 
+    // Remkabels
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -1151,6 +1286,7 @@
     ctx.quadraticCurveTo(barCenterX + 30, barY + 38, barCenterX, barY + 45);
     ctx.stroke();
 
+    // Stuurbuis
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 12;
     ctx.lineCap = 'round';
@@ -1159,11 +1295,13 @@
     ctx.quadraticCurveTo(barCenterX, barY - 12, barCenterX + 98, barY + 12);
     ctx.stroke();
 
+    // Fietsbel rechts naast display
     ctx.fillStyle = '#94a3b8';
     ctx.beginPath();
     ctx.arc(barCenterX + 52, barY - 6, 7, Math.PI, 0);
     ctx.fill();
 
+    // Handvatten
     ctx.strokeStyle = selectedSpeed > 30 ? '#dc2626' : '#0284c7';
     ctx.lineWidth = 15;
     ctx.beginPath();
@@ -1173,6 +1311,7 @@
     ctx.lineTo(barCenterX + 106, barY + 14);
     ctx.stroke();
 
+    // Schijfremhendels
     const pull = isHoldingBrake ? 7 : 0;
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 4;
@@ -1183,6 +1322,7 @@
     ctx.lineTo(barCenterX + 96, barY + 4 + pull);
     ctx.stroke();
 
+    // E-bike LCD Display met snelheid & remdrukbalk
     ctx.fillStyle = '#020617';
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2;
@@ -1280,7 +1420,7 @@
       ctx.font = 'bold 16px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Check je spiegel links & let op de straat', w * 0.5, h * 0.38);
-      ctx.fillText('Portier rechts of zebrapad richting het park!', w * 0.5, h * 0.38 + 22);
+      ctx.fillText('Zebrapad naar het park & autoportieren rechts!', w * 0.5, h * 0.38 + 22);
       ctx.fillStyle = '#38bdf8';
       ctx.font = 'bold 13px sans-serif';
       ctx.fillText('Sleep met je vinger over dit scherm', w * 0.5, h * 0.38 + 50);
@@ -1291,7 +1431,7 @@
 
     ctx.restore();
   }
-    /* BrakeZone Cockpit v7.0 – Deel 8/8 (Slot) */
+    /* BrakeZone Cockpit v8.0 – Deel 12/12 (Slot) */
   function cockpitLoop(now) {
     if (!lastFrameTime) lastFrameTime = now;
     const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
@@ -1331,68 +1471,100 @@
       const vMs = currentSpeed / 3.6;
       roadScroll = (roadScroll + vMs * dt * 1.2) % 14;
 
-      parkedCars.forEach((c, idx) => {
+      parkedVehicles.forEach((c, idx) => {
         c.dist -= vMs * dt;
         if (c.dist < -8 && idx !== targetCarIndex) {
           let maxD = 0;
-          parkedCars.forEach(other => { if (other.dist > maxD) maxD = other.dist; });
-          c.dist = Math.max(115, maxD + 11.5);
+          parkedVehicles.forEach(other => { if (other.dist > maxD) maxD = other.dist; });
+          const nextSpec = createVehicleSpec(idx);
+          c.dist = Math.max(125, maxD + 11.5);
+          c.isVan = nextSpec.isVan;
+          c.body = nextSpec.body;
+          c.mid = nextSpec.mid;
+          c.dark = nextSpec.dark;
+          c.trim = nextSpec.trim;
           c.hintActive = false;
         }
       });
 
       houses.forEach(hs => {
         hs.dist -= vMs * dt;
-        if (hs.dist < -8) hs.dist += 120;
+        if (hs.dist < -8) hs.dist += 140;
       });
 
       parkTrees.forEach(tr => {
         tr.dist -= vMs * dt;
-        if (tr.dist < -8) tr.dist += 120;
+        if (tr.dist < -8) tr.dist += 135;
+      });
+
+      fencePosts.forEach(fp => {
+        fp.dist -= vMs * dt;
+        if (fp.dist < -6) fp.dist += 144;
       });
 
       const elapsed = now - stateStartTime;
-      if (!scenarioTriggered && elapsed >= minRideTime) {
-        if (scenarioType === 'door' && !hasSwerved && playerLaneOffset > -0.15) {
+
+      // Stap 1: Zebrapad activeren (55% kans op overstekende voetganger, 45% leeg zebrapad)
+      if (!zebra.active && !zebraCompleted && elapsed >= zebraTriggerTime) {
+        zebra.active = true;
+        zebra.dist = 42;
+        zebra.hasPedestrian = Math.random() < 0.55;
+        zebra.pedX = 1.32;
+        zebra.crossed = false;
+      }
+
+      // Zebrapad & voetganger updaten (rit loopt altijd door na het zebrapad!)
+      if (zebra.active) {
+        zebra.dist -= vMs * dt;
+        if (zebra.hasPedestrian && zebra.dist < 40 && !zebra.crossed) {
+          zebra.pedWalkPhase += 9 * dt;
+          zebra.pedX -= 0.42 * dt;
+          if (zebra.pedX < -1.18) zebra.crossed = true;
+        }
+
+        // Botsing met overstekende voetganger
+        if (zebra.hasPedestrian && !zebra.crossed) {
+          const playerCycleX = 0.47 + playerLaneOffset * 0.72;
+          const pedOnPlayerPath = Math.abs(zebra.pedX - playerCycleX) < 0.34;
+          if (zebra.dist <= 1.3 && zebra.dist >= -1.1 && pedOnPlayerPath && currentSpeed > 2.5) {
+            crashType = 'pedestrian';
+            speedAtHazard = currentSpeed;
+            impactSpeed = Math.round(currentSpeed);
+            currentSpeed = 0;
+            state = 'finished';
+            showResults();
+          }
+        }
+
+        if (zebra.dist < -8) {
+          zebra.active = false;
+          zebraCompleted = true;
+        }
+      }
+
+      // Stap 2: Na het zebrapad gaat verderop het autoportier open (alleen bij een personenauto)
+      if (!doorTriggered && elapsed >= doorMinTime && (!zebra.active || zebra.dist < -2)) {
+        if (!hasSwerved && playerLaneOffset > -0.15) {
           let candidate = -1;
-          parkedCars.forEach((c, idx) => {
-            if (c.dist >= 9.5 && c.dist <= 13.5) candidate = idx;
+          parkedVehicles.forEach((c, idx) => {
+            if (!c.isVan && c.dist >= 9.5 && c.dist <= 13.5) candidate = idx;
           });
           if (candidate !== -1) {
             targetCarIndex = candidate;
-            parkedCars[targetCarIndex].hintActive = true;
-            scenarioTriggered = true;
+            parkedVehicles[targetCarIndex].hintActive = true;
+            doorTriggered = true;
             hazardOpenedTime = now;
             speedAtHazard = currentSpeed;
           }
-        } else if (scenarioType === 'zebra_cross' || scenarioType === 'zebra_empty') {
-          zebra.active = true;
-          zebra.dist = 38;
-          zebra.hasPedestrian = (scenarioType === 'zebra_cross');
-          zebra.pedX = 1.32;
-          zebra.crossed = false;
-          scenarioTriggered = true;
-          hazardOpenedTime = now;
-          speedAtHazard = currentSpeed;
         }
       }
 
-      // Zebrapad & overstekende voetganger updaten
-      if (zebra.active) {
-        zebra.dist -= vMs * dt;
-        if (zebra.hasPedestrian && zebra.dist < 36 && !zebra.crossed) {
-          zebra.pedWalkPhase += 9 * dt;
-          zebra.pedX -= 0.42 * dt;
-          if (zebra.pedX < -1.15) zebra.crossed = true;
-        }
-      }
-
-      // Tegenliggers: komen van voren (oc.dist > zebra.dist) en stoppen keurig vóór het zebrapad!
+      // Tegenliggers: stoppen netjes vóór het zebrapad als voetganger oversteekt
       oncomingCars.forEach(oc => {
         const distBeforeZebra = oc.dist - zebra.dist;
-        if (zebra.active && zebra.hasPedestrian && !zebra.crossed && distBeforeZebra > 1.5 && distBeforeZebra < 24) {
+        if (zebra.active && zebra.hasPedestrian && !zebra.crossed && distBeforeZebra > 1.5 && distBeforeZebra < 26) {
           oc.braking = true;
-          oc.speedMs = Math.max(0, oc.speedMs - 11.0 * dt);
+          oc.speedMs = Math.max(0, oc.speedMs - 11.5 * dt);
         } else {
           oc.braking = false;
           oc.speedMs += (13.8 - oc.speedMs) * 2.5 * dt;
@@ -1401,13 +1573,13 @@
         if (oc.dist < -12) oc.dist = 95 + Math.random() * 35;
       });
 
-      // Inhalende auto's: komen van achteren (rc.dist > zebra.dist in negatieve zin, dus zebra.dist + rc.dist)
+      // Inhalende auto's: stoppen vóór zebrapad & remmen/toeteren bij uitwijkende fietser
       rearCars.forEach(rc => {
-        const carPosFromPlayer = -rc.dist; // negatief = achter speler, positief = vóór speler
+        const carPosFromPlayer = -rc.dist;
         const distBeforeZebra = zebra.dist - carPosFromPlayer;
-        if (zebra.active && zebra.hasPedestrian && !zebra.crossed && distBeforeZebra > 1.5 && distBeforeZebra < 24) {
+        if (zebra.active && zebra.hasPedestrian && !zebra.crossed && distBeforeZebra > 1.5 && distBeforeZebra < 26) {
           rc.braking = true;
-          rc.speedMs = Math.max(0, rc.speedMs - 11.0 * dt);
+          rc.speedMs = Math.max(0, rc.speedMs - 11.5 * dt);
         } else if (hasSwerved && rc.dist > 0 && rc.dist < 15) {
           rc.braking = true;
           rc.speedMs = Math.max(vMs + 0.5, rc.speedMs - 9.5 * dt);
@@ -1447,10 +1619,10 @@
         }
       });
 
-      // Afhandeling Scenario 1: Openslaand autoportier
-      if (scenarioTriggered && scenarioType === 'door' && state === 'driving' && targetCarIndex !== -1) {
+      // Afhandeling openslaand autoportier (eindpunt van de rit)
+      if (doorTriggered && state === 'driving' && targetCarIndex !== -1) {
         doorOpenAngle = Math.min(1, doorOpenAngle + 7.5 * dt);
-        const targetCar = parkedCars[targetCarIndex];
+        const targetCar = parkedVehicles[targetCarIndex];
 
         if (!hasSwerved && targetCar.dist <= 1.3 && targetCar.dist >= -1.2 && currentSpeed > 2.5) {
           crashType = 'door';
@@ -1459,24 +1631,6 @@
           state = 'finished';
           showResults();
         } else if (targetCar.dist < -2.0 || (isHoldingBrake && currentSpeed <= 0.4 && targetCar.dist > 1.3)) {
-          currentSpeed = 0;
-          state = 'finished';
-          showResults();
-        }
-      }
-
-      // Afhandeling Scenario 2 & 3: Zebrapad (met of zonder voetganger)
-      if (scenarioTriggered && (scenarioType === 'zebra_cross' || scenarioType === 'zebra_empty') && state === 'driving') {
-        const playerCycleX = 0.47 + playerLaneOffset * 0.72;
-        const pedOnPlayerPath = zebra.hasPedestrian && Math.abs(zebra.pedX - playerCycleX) < 0.35;
-
-        if (zebra.dist <= 1.4 && zebra.dist >= -1.2 && pedOnPlayerPath && currentSpeed > 2.5) {
-          crashType = 'pedestrian';
-          impactSpeed = Math.round(currentSpeed);
-          currentSpeed = 0;
-          state = 'finished';
-          showResults();
-        } else if (zebra.dist < -3.0 || (zebra.hasPedestrian && isHoldingBrake && currentSpeed <= 0.4 && zebra.dist > 1.0 && zebra.dist < 18)) {
           currentSpeed = 0;
           state = 'finished';
           showResults();
