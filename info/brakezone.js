@@ -377,7 +377,7 @@
       ghostBox.style.display = 'none';
     }
 
-    const shareUrl = 'https://helmcheck.nl';
+    const shareUrl = 'https://helmcheck.nl/info/remweg-reactie-simulator.html';
     const shareText = impactSpeed > 0
       ? '🚨 *BrakeZone Verkeerssimulator*\n\nIk reed op een *' + selectedBikeName + '* (' + selectedWeather + '), maar ging onderuit (' + title.innerText + ')!\n\nTest jouw reactie & spiegelcheck:\n' + shareUrl
       : '🚲 *BrakeZone Verkeerssimulator*\n\nIk ontweek het openslaande autoportier in druk verkeer op een *' + selectedBikeName + '*!\n\nTest het zelf:\n' + shareUrl;
