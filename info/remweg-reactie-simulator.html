@@ -942,7 +942,7 @@
 
             ctx.restore();
         }
-                function cockpitLoop(now) {
+        function cockpitLoop(now) {
             if (!lastFrameTime) lastFrameTime = now;
             const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
             lastFrameTime = now;
@@ -953,21 +953,19 @@
             if (state === 'driving') {
                 if (isHoldingBrake) {
                     brakeHoldDuration += dt;
-                    // Remblokken grijpen eerst aan (0.15s) en bouwen daarna stevige remdruk op
                     const brakeGrip = Math.min(1.2, 0.35 + brakeHoldDuration * 1.6);
                     const baseDecel = (selectedSpeed > 30) ? selectedDecel * 0.85 : selectedDecel;
                     currentSpeed = Math.max(0, currentSpeed - (baseDecel * brakeGrip * 3.6) * dt);
                 } else {
-                    // Realistische massatraagheid: van 0 naar 7 km/u kost meer kracht dan zodra de motor meehelpt
                     const isHeavyFatbike = selectedBikeName.toLowerCase().includes('fatbike');
                     let accelRate = 0;
 
                     if (currentSpeed < 7) {
-                        accelRate = isHeavyFatbike ? 6.5 : 8.5; // rustig op gang komen vanuit stilstand
+                        accelRate = isHeavyFatbike ? 6.5 : 8.5;
                     } else if (currentSpeed < 16) {
-                        accelRate = isHoldingGas ? 16.0 : 12.0; // trapondersteuning pakt krachtig op
+                        accelRate = isHoldingGas ? 16.0 : 12.0;
                     } else {
-                        accelRate = isHoldingGas ? 11.5 : 7.5; // doortrekken naar topsnelheid
+                        accelRate = isHoldingGas ? 11.5 : 7.5;
                     }
 
                     if (currentSpeed < selectedSpeed) {
@@ -988,14 +986,11 @@
                     if (hs.dist < -8) hs.dist += 100;
                 });
 
-                // Tegenligger rijdt vloeiend door tot onder uit beeld (dist = -12)
                 oncomingCar.dist -= (oncomingCar.speedMs + vMs) * dt;
                 if (oncomingCar.dist < -12) {
                     oncomingCar.dist = 65 + Math.random() * 45;
                 }
 
-
-                // Achteropkomende auto (50 km/u) haalt jou in en anticipeert als je uitwijkt!
                 if (hasSwerved && rearCar.dist > 0 && rearCar.dist < 14) {
                     rearCar.brakingForPlayer = true;
                     rearCar.speedMs = Math.max(vMs + 1, rearCar.speedMs - 9.0 * dt);
@@ -1025,7 +1020,6 @@
                     speedAtDoorOpen = currentSpeed;
                 }
 
-                // Botsing met tegenligger als je helemaal naar de linkerbaan stuurt
                 if (playerLaneOffset < -0.85 && oncomingCar.dist <= 1.8 && oncomingCar.dist >= -1.8) {
                     crashType = 'oncoming';
                     impactSpeed = Math.round(currentSpeed + 50);
@@ -1034,7 +1028,6 @@
                     showResults();
                 }
 
-                // Botsing met inhalende auto van linksachter
                 if (hasSwerved && playerLaneOffset < -0.25 && rearCar.dist <= 2.2 && rearCar.dist >= -2.8) {
                     crashType = 'rear_car';
                     impactSpeed = Math.max(Math.round(currentSpeed), Math.round(rearCar.speedMs * 3.6));
