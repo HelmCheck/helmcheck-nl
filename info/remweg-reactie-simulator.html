@@ -514,20 +514,7 @@
 
         function drawCockpit(now) {
 
-            // Zijwaarts slepen met je vinger stuurt de fiets vloeiend
-            const steerNorm = Math.max(-1.15, Math.min(0, (dx / 85) - 0.1));
-            if (dx < -15) {
-                targetLaneOffset = steerNorm;
-                if (targetLaneOffset < -0.2) {
-                    hasSwerved = true;
-                    if (doorIsOpen && firstReactionMs === null) {
-                        firstReactionMs = Math.round(performance.now() - doorOpenedTime);
-                    }
-                }
-            } else if (dx > 15) {
-                targetLaneOffset = Math.min(0, targetLaneOffset + 0.08);
-                if (targetLaneOffset >= -0.1) hasSwerved = false;
-            }
+
 
             // Vinger naar beneden trekken op het scherm = direct remmen!
 
