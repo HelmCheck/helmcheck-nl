@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BrakeZone Cockpit: Realistische Remweg &amp; Reactietijd Simulator – Helmcheck.nl</title>
-    <meta name="description" content="Stap op de fiets in deze realistische First-Person verkeerssimulator. Test jouw reactietijd, spiegelgebruik en remweg op 18 km/u, 25 km/u en 38 km/u.">
+    <title>BrakeZone Cockpit: Realistische Verkeers- &amp; Remweg Simulator – Helmcheck.nl</title>
+    <meta name="description" content="Stap op de fiets in deze realistische First-Person verkeerssimulator. Test jouw reactietijd, spiegelgebruik, uitwijken en remweg op 18, 25 en 38 km/u.">
     <link rel="canonical" href="https://helmcheck.nl/info/remweg-reactie-simulator.html">
     <meta property="og:title" content="BrakeZone Cockpit: Hoe snel sta jij stil op een e-bike of fatbike?">
     <meta property="og:description" content="Ervaar vanuit het fietsstuur het verschil tussen anticiperen en een noodstop bij 25 km/u vs. een opgevoerde fatbike (38 km/u).">
@@ -26,13 +26,14 @@
         .bz-opt-title { font-weight: 800; font-size: 14px; color: #0f172a; display: block; }
         .bz-opt-sub { font-size: 12px; color: #475569; margin-top: 2px; display: block; }
         .bz-cockpit { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #0f172a; border: 2px solid #1e293b; box-shadow: 0 18px 36px rgba(2, 6, 23, 0.3); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-        #bzHudCanvas { display: block; width: 100%; height: 390px; }
-        .bz-action-btn { width: 100%; padding: 18px 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; letter-spacing: 0.02em; cursor: pointer; transition: transform 0.06s, background 0.12s; font-family: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-        .bz-action-btn:active { transform: scale(0.985); }
-        .bz-btn-start { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35); }
+        #bzHudCanvas { display: block; width: 100%; height: 420px; }
+        .bz-controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; margin-top: 12px; }
+        .bz-action-btn { width: 100%; padding: 16px 10px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; transition: transform 0.06s, background 0.12s; font-family: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        .bz-action-btn:active { transform: scale(0.98); }
+        .bz-btn-start { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; grid-column: 1 / -1; font-size: 16px; padding: 18px; }
         .bz-btn-brake-idle { background: #1e293b; color: #f8fafc; border: 1.5px solid #475569; }
         .bz-btn-brake-active { background: #dc2626; color: #ffffff; box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5); }
-        .bz-btn-swerve { background: #0f172a; color: #38bdf8; border: 1.5px solid #0284c7; }
+        .bz-btn-steer { background: #0f172a; color: #38bdf8; border: 1.5px solid #0284c7; }
         .bz-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
         .bz-stat-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; }
         .bz-stat-val { font-size: 20px; font-weight: 800; color: #0f172a; display: block; }
@@ -58,14 +59,14 @@
         </div>
     </header>
     <section class="hero">
-        <h1>BrakeZone Cockpit: Realistische Remweg &amp; Reactie-test</h1>
-        <p>Kijk over je eigen stuur, houd je achteruitkijkspiegel in de gaten en ontdek hoe lastig het is om op tijd te remmen of uit te wijken wanneer een autoportier plotseling openzwaait.</p>
+        <h1>BrakeZone Cockpit: Realistische Verkeers- &amp; Remtest</h1>
+        <p>Kijk over je eigen stuur door een Nederlandse woonstraat, houd je stuurspiegel in de gaten en ontdek het verschil tussen anticiperen en een noodstop bij 25 km/u vs. 38 km/u.</p>
     </section>
 
     <main class="main-wrap">
         <div class="card">
             <h2 class="sec-title" style="margin-bottom:6px;">1. Kies jouw fiets &amp; wegdek</h2>
-            <p style="font-size:14px; color:#475569; margin-bottom:12px;">Houd tijdens de rit <strong>REM INHOUDEN</strong> vast om af te remmen (laat los om weer door te fietsen), of tik op <strong>UITWIJKEN</strong> als de spiegel links vrij is:</p>
+            <p style="font-size:14px; color:#475569; margin-bottom:12px;">Gebruik de knoppen onder het scherm of je <strong>pijltjestoetsen</strong> (⬆️ rijden, ⬇️ remmen, ⬅️/➡️ sturen):</p>
 
             <div class="bz-grid" id="bikeChoice">
                 <button type="button" class="bz-opt" data-speed="18" data-name="Stadsfiets (18 km/u)" onclick="selectBike(this)">
@@ -94,12 +95,14 @@
             </div>
 
             <div class="bz-cockpit" id="bzCockpit">
-                <canvas id="bzHudCanvas" width="760" height="390"></canvas>
+                <canvas id="bzHudCanvas" width="760" height="420"></canvas>
             </div>
 
-            <div id="bzControls" style="display: flex; gap: 10px; margin-top: 12px;">
-                <button type="button" id="bzMainBtn" class="bz-action-btn bz-btn-start" style="margin-top: 0; flex: 2;">START DE RIT →</button>
-                <button type="button" id="bzSwerveBtn" class="bz-action-btn bz-btn-swerve" style="margin-top: 0; flex: 1; display: none;">⬅️ UITWIJKEN</button>
+            <div class="bz-controls" id="bzControls">
+                <button type="button" id="bzStartBtn" class="bz-action-btn bz-btn-start">START DE RIT (Of druk op ⬆️) →</button>
+                <button type="button" id="bzLeftBtn" class="bz-action-btn bz-btn-steer" style="display:none;">⬅️ LINKS</button>
+                <button type="button" id="bzBrakeBtn" class="bz-action-btn bz-btn-brake-idle" style="display:none;">🛑 REM INHOUDEN</button>
+                <button type="button" id="bzRightBtn" class="bz-action-btn bz-btn-steer" style="display:none;">➡️ RECHTS</button>
             </div>
 
             <div id="bzResultBox" class="result" style="margin-top:16px;">
@@ -134,11 +137,11 @@
             </div>
         </div>
                 <div class="card">
-            <h2 class="sec-title">Waarom maakt anticiperen zo veel verschil bij geparkeerde auto's?</h2>
-            <p style="font-size:15px; color:#475569; margin-bottom:12px;">In het echte verkeer zie je vaak al subtiele signalen voordat een portier openzwaait, zoals een remlicht of binnenverlichting die aangaat. Wie dan alvast iets vaart mindert, verkort zijn remweg drastisch:</p>
+            <h2 class="sec-title">Waarom maakt anticiperen zo veel verschil in druk stadsverkeer?</h2>
+            <p style="font-size:15px; color:#475569; margin-bottom:12px;">In een smalle woonstraat met geparkeerde auto's rechts, inhalend verkeer achter je en tegenliggers op de 50 km/u-rijbaan heb je bij 38 km/u nauwelijks speling:</p>
             <ul class="info-list">
-                <li><strong>Van 38 naar 22 km/u:</strong> Door heel even de rem in te knijpen langs een onoverzichtelijke rij auto's halveert je bewegingsenergie al bijna, waardoor je nog wél op tijd stilstaat.</li>
-                <li><strong>Spiegelcheck vóór uitwijken:</strong> Zonder kijken naar links sturen is bij een openzwaaiende deur levensgevaarlijk vanwege achteropkomende auto's.</li>
+                <li><strong>Van 38 naar 22 km/u:</strong> Door even de rem in te knijpen (of pijl omlaag in te drukken) langs geparkeerde auto's halveert je remenergie bijna, waardoor je nog wél op tijd stilstaat.</li>
+                <li><strong>Spiegelcheck vóór uitwijken:</strong> Zonder kijken naar links sturen is levensgevaarlijk vanwege achteropkomende auto's die jou met 50 km/u inhalen — of vanwege tegenliggers.</li>
                 <li><strong>Helm (EN 1078):</strong> Een goed afgestelde fietshelm verlaagt het risico op ernstig hersenletsel bij een klap tegen een autodeur met ruim 60%.</li>
             </ul>
         </div>
@@ -166,8 +169,11 @@
                 this.rect(x, y, w, h);
             };
         }
-        const mainBtn = document.getElementById('bzMainBtn');
-        const swerveBtn = document.getElementById('bzSwerveBtn');
+
+        const startBtn = document.getElementById('bzStartBtn');
+        const leftBtn = document.getElementById('bzLeftBtn');
+        const brakeBtn = document.getElementById('bzBrakeBtn');
+        const rightBtn = document.getElementById('bzRightBtn');
 
         let selectedSpeed = 25;
         let selectedBikeName = 'Legale E-bike / Fatbike (25 km/u)';
@@ -177,6 +183,7 @@
         let state = 'idle'; // idle | driving | finished
         let currentSpeed = 0;
         let isHoldingBrake = false;
+        let isHoldingGas = false;
         let brakeHoldDuration = 0;
         let roadScroll = 0;
 
@@ -188,32 +195,74 @@
         let speedAtDoorOpen = 0;
         let firstReactionMs = null;
 
+        // 0 = fietspad rechts, -0.55 = middenbaan (inhalen), -1.1 = linkerbaan (tegenliggers)
         let playerLaneOffset = 0;
         let targetLaneOffset = 0;
         let hasSwerved = false;
 
         let parkedCars = new Array();
+        let houses = new Array();
         let targetCarIndex = 4;
-        let triggerDist = 8.2; // kortere, realistische verrassingsafstand (6.5m - 10m)
+        let triggerDist = 8.2;
 
-        let rearCarDist = 24;
-        let rearCarSpeedMs = 13.8; // ca. 50 km/u auto linksachter
+        // Achteropkomende auto (haalt links in) & Tegenligger (komt van voren op linkerrijbaan)
+        let rearCar = { dist: 24, speedMs: 13.8, honked: false, brakingForPlayer: false };
+        let oncomingCar = { dist: 85, speedMs: 13.8 };
+
         let lastFrameTime = 0;
         let crashType = '';
         let impactSpeed = 0;
+        let hornVisualTimer = 0;
 
-        function initCars() {
+        // Realistische WebAudio Autoclaxon (zonder externe geluidsbestanden)
+        function playCarHorn() {
+            hornVisualTimer = 1.2;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ac = new AudioCtx();
+                const now = ac.currentTime;
+                const osc1 = ac.createOscillator();
+                const osc2 = ac.createOscillator();
+                const gain = ac.createGain();
+                osc1.type = 'sawtooth';
+                osc2.type = 'sawtooth';
+                osc1.frequency.setValueAtTime(340, now);
+                osc2.frequency.setValueAtTime(425, now);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(ac.destination);
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.46);
+                osc2.stop(now + 0.46);
+            } catch (e) {}
+        }
+
+        function initWorld() {
             parkedCars = new Array();
-            const palette = new Array('#f1f5f9', '#334155', '#1e293b', '#94a3b8', '#0f172a');
-            for (let i = 0; i < 9; i++) {
+            houses = new Array();
+            const palette = new Array('#f8fafc', '#334155', '#1e293b', '#94a3b8', '#0284c7');
+            const brickColors = new Array('#9a3412', '#7c2d12', '#b45309', '#78350f');
+
+            for (let i = 0; i < 10; i++) {
                 parkedCars.push({
-                    dist: 9 + i * 10.5,
+                    dist: 8 + i * 11,
                     color: palette[i % palette.length],
                     hintActive: false
                 });
+                houses.push({
+                    dist: 6 + i * 10,
+                    brick: brickColors[i % brickColors.length],
+                    hasTree: (i % 2 === 0)
+                });
             }
             targetCarIndex = 4 + Math.floor(Math.random() * 2);
-            triggerDist = 6.5 + Math.random() * 3.8; // varieert tussen 6,5m en 10,3m
+            triggerDist = 6.5 + Math.random() * 3.8;
+            rearCar = { dist: 16 + Math.random() * 14, speedMs: 13.8, honked: false, brakingForPlayer: false };
+            oncomingCar = { dist: 55 + Math.random() * 45, speedMs: 13.8 };
         }
                 function selectBike(el) {
             if (state === 'driving') return;
@@ -237,6 +286,7 @@
             state = 'idle';
             currentSpeed = 0;
             isHoldingBrake = false;
+            isHoldingGas = false;
             brakeHoldDuration = 0;
             doorIsOpen = false;
             doorOpenAngle = 0;
@@ -246,71 +296,98 @@
             hasSwerved = false;
             crashType = '';
             impactSpeed = 0;
-            rearCarDist = 24;
-            initCars();
+            hornVisualTimer = 0;
+            initWorld();
 
             document.getElementById('bzResultBox').style.display = 'none';
-            mainBtn.className = 'bz-action-btn bz-btn-start';
-            mainBtn.innerText = 'START DE RIT →';
-            swerveBtn.style.display = 'none';
+            startBtn.style.display = 'block';
+            leftBtn.style.display = 'none';
+            brakeBtn.style.display = 'none';
+            rightBtn.style.display = 'none';
         }
 
         function startDrive() {
             const now = performance.now();
             resetGame();
             state = 'driving';
-            currentSpeed = selectedSpeed * 0.65;
+            currentSpeed = selectedSpeed * 0.7;
             stateStartTime = now;
             triggerDelay = 4000 + Math.random() * 8000; // minimaal 4 sec, maximaal 12 sec
-            rearCarDist = 16 + Math.random() * 14;
 
-            mainBtn.className = 'bz-action-btn bz-btn-brake-idle';
-            mainBtn.innerText = '🛑 REM INHOUDEN (Loslaten = doorfietsen)';
-            swerveBtn.style.display = 'block';
+            startBtn.style.display = 'none';
+            leftBtn.style.display = 'block';
+            brakeBtn.style.display = 'block';
+            rightBtn.style.display = 'block';
         }
 
         function setBrake(holding) {
             if (state !== 'driving') return;
             isHoldingBrake = holding;
             if (holding) {
-                mainBtn.className = 'bz-action-btn bz-btn-brake-active';
-                mainBtn.innerText = '🛑 AAN HET REMMEN...';
+                isHoldingGas = false;
+                brakeBtn.className = 'bz-action-btn bz-btn-brake-active';
+                brakeBtn.innerText = '🛑 REMT...';
                 if (doorIsOpen && firstReactionMs === null) {
                     firstReactionMs = Math.round(performance.now() - doorOpenedTime);
                 }
             } else {
                 brakeHoldDuration = 0;
-                mainBtn.className = 'bz-action-btn bz-btn-brake-idle';
-                mainBtn.innerText = '🛑 REM INHOUDEN (Loslaten = doorfietsen)';
+                brakeBtn.className = 'bz-action-btn bz-btn-brake-idle';
+                brakeBtn.innerText = '🛑 REM INHOUDEN';
             }
         }
 
-        mainBtn.addEventListener('pointerdown', function(e) {
-            e.preventDefault();
-            if (state === 'idle' || state === 'finished') {
-                startDrive();
-            } else if (state === 'driving') {
-                setBrake(true);
+        function steerLeft() {
+            if (state !== 'driving') return;
+            targetLaneOffset = Math.max(-1.15, targetLaneOffset - 0.6);
+            if (targetLaneOffset < -0.2) {
+                hasSwerved = true;
+                if (doorIsOpen && firstReactionMs === null) {
+                    firstReactionMs = Math.round(performance.now() - doorOpenedTime);
+                }
+            }
+        }
+
+        function steerRight() {
+            if (state !== 'driving') return;
+            targetLaneOffset = Math.min(0, targetLaneOffset + 0.6);
+            if (targetLaneOffset >= -0.1) {
+                hasSwerved = false;
+            }
+        }
+
+        startBtn.addEventListener('pointerdown', function(e) { e.preventDefault(); startDrive(); });
+        leftBtn.addEventListener('pointerdown', function(e) { e.preventDefault(); steerLeft(); });
+        rightBtn.addEventListener('pointerdown', function(e) { e.preventDefault(); steerRight(); });
+        brakeBtn.addEventListener('pointerdown', function(e) { e.preventDefault(); setBrake(true); });
+
+        window.addEventListener('pointerup', function() { if (isHoldingBrake) setBrake(false); });
+        window.addEventListener('pointercancel', function() { if (isHoldingBrake) setBrake(false); });
+
+        // Volledige Toetsenbord Pijltjes-besturing
+        window.addEventListener('keydown', function(e) {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowUp') {
+                if (state === 'idle' || state === 'finished') {
+                    startDrive();
+                } else if (state === 'driving') {
+                    isHoldingGas = true;
+                    if (isHoldingBrake) setBrake(false);
+                }
+            } else if (e.key === 'ArrowDown') {
+                if (state === 'driving' && !isHoldingBrake) setBrake(true);
+            } else if (e.key === 'ArrowLeft') {
+                steerLeft();
+            } else if (e.key === 'ArrowRight') {
+                steerRight();
             }
         });
 
-        window.addEventListener('pointerup', function() {
-            if (isHoldingBrake) setBrake(false);
-        });
-
-        window.addEventListener('pointercancel', function() {
-            if (isHoldingBrake) setBrake(false);
-        });
-
-        swerveBtn.addEventListener('pointerdown', function(e) {
-            e.preventDefault();
-            if (state !== 'driving' || hasSwerved) return;
-            hasSwerved = true;
-            targetLaneOffset = -1;
-            if (doorIsOpen && firstReactionMs === null) {
-                firstReactionMs = Math.round(performance.now() - doorOpenedTime);
-            }
-            swerveBtn.innerText = '⬅️ UITGEWEKEN';
+        window.addEventListener('keyup', function(e) {
+            if (e.key === 'ArrowUp') isHoldingGas = false;
+            if (e.key === 'ArrowDown' && isHoldingBrake) setBrake(false);
         });
 
         function showResults() {
@@ -330,40 +407,99 @@
             if (crashType === 'rear_car') {
                 box.className = 'result res-rood';
                 title.innerText = '💥 AANGEREDEN VAN LINKSACHTER!';
-                sub.innerText = 'Je week uit naar links terwijl in jouw achteruitkijkspiegel een auto naderde! Kijk altijd eerst in je spiegel voordat je van het fietspad afstuurt.';
+                sub.innerText = 'De auto linksachter toeterde en remde nog, maar kon je niet meer ontwijken toen je ineens van het fietspad stuurde.';
                 ghostBox.style.display = 'block';
-                ghostBox.innerHTML = '<strong>💡 Verkeersles:</strong> Is de rijbaan links bezet in je spiegel? Dan is krachtig remmen op je eigen baan de enige veilige keuze.';
+                ghostBox.innerHTML = '<strong>💡 Verkeersles:</strong> Check altijd eerst de koplampen in je linker stuurspiegel voordat je naar links uitwijkt.';
+            } else if (crashType === 'oncoming') {
+                box.className = 'result res-rood';
+                title.innerText = '💥 FRONTALE BOTSING MET TEGENLIGGER!';
+                sub.innerText = 'Je week te ver uit naar de linker rijbaan (50 km/u) recht op een tegemoetkomende auto af.';
+                ghostBox.style.display = 'block';
+                ghostBox.innerHTML = '<strong>💡 Verkeersles:</strong> Blijf bij uitwijken zo dicht mogelijk langs de middenlijn en stuur direct terug naar rechts.';
             } else if (crashType === 'door') {
                 box.className = 'result res-rood';
                 title.innerText = '💥 BOTSING TEGEN AUTODEUR (' + impactSpeed + ' km/u)';
-                sub.innerText = 'Het portier zwaaide onverwacht open op ' + triggerDist.toFixed(1).replace('.', ',') + ' meter en je reed met ' + Math.round(speedAtDoorOpen) + ' km/u op ' + selectedWeather.toLowerCase() + '.';
+                sub.innerText = 'Het portier zwaaide onverwacht open op ' + triggerDist.toFixed(1).replace('.', ',') + ' meter bij ' + Math.round(speedAtDoorOpen) + ' km/u op ' + selectedWeather.toLowerCase() + '.';
                 ghostBox.style.display = 'block';
-                if (selectedSpeed > 25) {
-                    ghostBox.innerHTML = '<strong>⚡ Effect van hoge snelheid (38 km/u):</strong> Bij 38 km/u leg je in elke tiende seconde ruim een meter af. Door langs geparkeerde auto\'s alvast even de rem licht in te knijpen (anticiperen) had je de klap kunnen voorkomen.';
-                } else {
-                    ghostBox.innerHTML = '<strong>🪖 Verschil van een fietshelm (EN 1078):</strong> Bij een onverwacht openslaand portier verlaagt een fietshelm het risico op ernstig hersenletsel met ruim 60%.';
-                }
+                ghostBox.innerHTML = selectedSpeed > 25
+                    ? '<strong>⚡ Verschil tussen 38 en 25 km/u:</strong> Bij 38 km/u leg je ruim 10,5 meter per seconde af. Door langs geparkeerde auto\'s even bij te remmen (⬇️) houd je controle.'
+                    : '<strong>🪖 Verschil van een fietshelm (EN 1078):</strong> Bij een klap tegen een autodeur verlaagt een fietshelm de kans op ernstig hersenletsel met ruim 60%.';
             } else {
                 box.className = 'result res-groen';
-                title.innerText = hasSwerved ? '✅ VEILIG UITGEWEKEN! (Spiegel was vrij)' : '✅ OP TIJD TOT STILSTAND GEKOMEN!';
-                sub.innerText = 'Goed geanticipeerd en gereageerd op ' + selectedWeather.toLowerCase() + '!';
+                title.innerText = hasSwerved ? '✅ VEILIG ONTWEKEN EN DOORGEREDEN!' : '✅ OP TIJD GEREMD EN VEILIG!';
+                sub.innerText = 'Uitstekend geanticipeerd en gereageerd op ' + selectedWeather.toLowerCase() + '!';
                 ghostBox.style.display = 'none';
             }
 
             const shareUrl = 'https://helmcheck.nl/info/remweg-reactie-simulator.html';
             const shareText = impactSpeed > 0
-                ? '🚨 *BrakeZone Cockpit Test*\n\nIk reed op een *' + selectedBikeName + '* (' + selectedWeather + '), maar ging onderuit (' + title.innerText + ')!\n\nTest jouw reactie & spiegelcheck:\n' + shareUrl
-                : '🚲 *BrakeZone Cockpit Test*\n\nIk ontweek het openslaande autoportier op een *' + selectedBikeName + '* (' + selectedWeather + ')!\n\nTest het zelf:\n' + shareUrl;
+                ? '🚨 *BrakeZone Verkeerssimulator*\n\nIk reed op een *' + selectedBikeName + '* (' + selectedWeather + '), maar ging onderuit (' + title.innerText + ')!\n\nTest jouw reactie & spiegelcheck:\n' + shareUrl
+                : '🚲 *BrakeZone Verkeerssimulator*\n\nIk ontweek het openslaande autoportier in druk verkeer op een *' + selectedBikeName + '*!\n\nTest het zelf:\n' + shareUrl;
 
             const waBase = 'https://api.whatsapp.com' + '/send?text=';
             document.getElementById('bzWaShare').href = waBase + encodeURIComponent(shareText);
 
-            mainBtn.className = 'bz-action-btn bz-btn-start';
-            mainBtn.innerText = '↻ NOG EEN KEER PROBEREN';
-            swerveBtn.style.display = 'none';
+            startBtn.style.display = 'block';
+            startBtn.innerText = '↻ NOG EEN KEER PROBEREN (Of druk op ⬆️)';
+            leftBtn.style.display = 'none';
+            brakeBtn.style.display = 'none';
+            rightBtn.style.display = 'none';
             box.style.display = 'block';
         }
-                function drawCockpit(now) {
+                // Directe vinger-besturing op het scherm (slepen = sturen, omlaag trekken = remmen)
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let isTouchingCanvas = false;
+
+        canvas.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            if (state === 'idle' || state === 'finished') {
+                startDrive();
+                return;
+            }
+            isTouchingCanvas = true;
+            touchStartX = e.clientX;
+            touchStartY = e.clientY;
+            isHoldingGas = true;
+            if (isHoldingBrake) setBrake(false);
+        });
+
+        canvas.addEventListener('pointermove', function(e) {
+            if (!isTouchingCanvas || state !== 'driving') return;
+            const dx = e.clientX - touchStartX;
+            const dy = e.clientY - touchStartY;
+
+            // Zijwaarts slepen met je vinger stuurt de fiets vloeiend
+            const steerNorm = Math.max(-1.15, Math.min(0, (dx / 85) - 0.1));
+            if (dx < -15) {
+                targetLaneOffset = steerNorm;
+                if (targetLaneOffset < -0.2) {
+                    hasSwerved = true;
+                    if (doorIsOpen && firstReactionMs === null) {
+                        firstReactionMs = Math.round(performance.now() - doorOpenedTime);
+                    }
+                }
+            } else if (dx > 15) {
+                targetLaneOffset = Math.min(0, targetLaneOffset + 0.08);
+                if (targetLaneOffset >= -0.1) hasSwerved = false;
+            }
+
+            // Vinger naar beneden trekken op het scherm = direct remmen!
+            if (dy > 24) {
+                if (!isHoldingBrake) setBrake(true);
+            } else if (dy < 10 && isHoldingBrake) {
+                setBrake(false);
+                isHoldingGas = true;
+            }
+        });
+
+        window.addEventListener('pointerup', function() {
+            isTouchingCanvas = false;
+            isHoldingGas = false;
+            if (isHoldingBrake) setBrake(false);
+        });
+
+        function drawCockpit(now) {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const rect = canvas.getBoundingClientRect();
             if (canvas.width !== Math.round(rect.width * dpr)) {
@@ -377,149 +513,269 @@
             const h = rect.height;
             const isWet = selectedWeather.includes('Nat');
 
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.28);
+            // Lucht
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.26);
             skyGrad.addColorStop(0, isWet ? '#1e293b' : '#0284c7');
             skyGrad.addColorStop(1, isWet ? '#475569' : '#bae6fd');
             ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, w, h * 0.28);
+            ctx.fillRect(0, 0, w, h * 0.26);
 
-            ctx.fillStyle = isWet ? '#0f172a' : '#1e293b';
-            ctx.fillRect(0, h * 0.16, w, h * 0.12);
+            const horizonY = h * 0.25;
+            const centerX = w * 0.38;
+            const bottomHalfW = Math.min(w * 0.36, 195);
+            const topHalfW = bottomHalfW * 0.11;
 
-            const horizonY = h * 0.27;
-            const centerX = w * 0.42;
-            const bottomHalfW = Math.min(w * 0.36, 190);
-            const topHalfW = bottomHalfW * 0.12;
-
+            // 50 km/u Tweebaans Rijbaan links
             ctx.fillStyle = isWet ? '#1e293b' : '#334155';
             ctx.beginPath();
             ctx.moveTo(centerX - topHalfW, horizonY);
-            ctx.lineTo(centerX + topHalfW * 0.15, horizonY);
-            ctx.lineTo(centerX + bottomHalfW * 0.15, h);
+            ctx.lineTo(centerX + topHalfW * 0.22, horizonY);
+            ctx.lineTo(centerX + bottomHalfW * 0.22, h);
             ctx.lineTo(centerX - bottomHalfW, h);
             ctx.closePath();
             ctx.fill();
 
+            // Rood fietspad rechts naast rijbaan
             ctx.fillStyle = isWet ? '#7f1d1d' : '#b91c1c';
             ctx.beginPath();
-            ctx.moveTo(centerX + topHalfW * 0.15, horizonY);
-            ctx.lineTo(centerX + topHalfW, horizonY);
-            ctx.lineTo(centerX + bottomHalfW, h);
-            ctx.lineTo(centerX + bottomHalfW * 0.15, h);
+            ctx.moveTo(centerX + topHalfW * 0.22, horizonY);
+            ctx.lineTo(centerX + topHalfW * 0.72, horizonY);
+            ctx.lineTo(centerX + bottomHalfW * 0.72, h);
+            ctx.lineTo(centerX + bottomHalfW * 0.22, h);
             ctx.closePath();
             ctx.fill();
 
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-            ctx.lineWidth = 2.5;
+            // Parkeerstrook (klinkers) tussen fietspad en stoep
+            ctx.fillStyle = '#475569';
             ctx.beginPath();
-            ctx.moveTo(centerX + topHalfW * 0.15, horizonY);
-            ctx.lineTo(centerX + bottomHalfW * 0.15, h);
-            ctx.stroke();
-
-            ctx.fillStyle = '#94a3b8';
-            ctx.beginPath();
-            ctx.moveTo(centerX + topHalfW, horizonY);
-            ctx.lineTo(w, horizonY);
-            ctx.lineTo(w, h);
-            ctx.lineTo(centerX + bottomHalfW, h);
+            ctx.moveTo(centerX + topHalfW * 0.72, horizonY);
+            ctx.lineTo(centerX + topHalfW * 1.18, horizonY);
+            ctx.lineTo(centerX + bottomHalfW * 1.18, h);
+            ctx.lineTo(centerX + bottomHalfW * 0.72, h);
             ctx.closePath();
             ctx.fill();
 
+            // Witte parkeervak-lijnen & middenstreep rijbaan
             for (let i = 0; i < 14; i++) {
                 const rawT = ((i + roadScroll) % 14) / 14;
                 const perspT = rawT * rawT;
                 const y = horizonY + (h - horizonY) * perspT;
                 const halfW = topHalfW + (bottomHalfW - topHalfW) * perspT;
-                ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + perspT * 0.5) + ')';
-                ctx.fillRect(centerX - halfW * 0.42, y, 2 + perspT * 3, 3 + perspT * 12);
+
+                // Middenstreep 50 km/u weg
+                ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + perspT * 0.55) + ')';
+                ctx.fillRect(centerX - halfW * 0.38, y, 2 + perspT * 2.5, 3 + perspT * 11);
+
+                // Witte parkeervak-streep rechts
+                ctx.fillStyle = 'rgba(255,255,255,' + (0.2 + perspT * 0.6) + ')';
+                ctx.fillRect(centerX + halfW * 0.72, y, halfW * 0.46, 1.5 + perspT * 2);
             }
-                                const eyeY = h - 55;
-            const maxView = 62;
+
+            // Stoep + groene voortuintjes rechts
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(centerX + topHalfW * 1.18, horizonY);
+            ctx.lineTo(centerX + topHalfW * 1.55, horizonY);
+            ctx.lineTo(centerX + bottomHalfW * 1.55, h);
+            ctx.lineTo(centerX + bottomHalfW * 1.18, h);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = isWet ? '#14532d' : '#16a34a';
+            ctx.beginPath();
+            ctx.moveTo(centerX + topHalfW * 1.55, horizonY);
+            ctx.lineTo(w, horizonY);
+            ctx.lineTo(w, h);
+            ctx.lineTo(centerX + bottomHalfW * 1.55, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Nederlandse bakstenen rijtjeshuizen met puntdak, ramen en hegjes rechts
+            const eyeY = h - 50;
+            const maxView = 68;
+            for (let i = houses.length - 1; i >= 0; i--) {
+                const hs = houses[i];
+                if (hs.dist < -6 || hs.dist > maxView) continue;
+                const norm = 1 - (hs.dist / maxView);
+                const p = norm * norm;
+                const baseY = horizonY + (eyeY - horizonY) * p;
+                const gardenX = centerX + (topHalfW + (bottomHalfW - topHalfW) * p) * 1.55;
+                const houseX = gardenX + 10 + p * 38;
+                const houseW = 36 + p * 140;
+                const houseH = 32 + p * 135;
+
+                // Groene voortuinheg
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(gardenX + 2, baseY - (6 + p * 16), 8 + p * 26, 6 + p * 16);
+
+                // Bakstenen gevel
+                ctx.fillStyle = hs.brick;
+                ctx.fillRect(houseX, baseY - houseH, houseW, houseH);
+
+                // Typisch Nederlands puntdak (dakpannen)
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.moveTo(houseX - 4 * p, baseY - houseH);
+                ctx.lineTo(houseX + houseW * 0.45, baseY - houseH * 1.32);
+                ctx.lineTo(houseX + houseW, baseY - houseH);
+                ctx.closePath();
+                ctx.fill();
+
+                // Verlichte ramen met witte kozijnen
+                ctx.fillStyle = '#fef08a';
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1 + p * 1.5;
+                const winW = 8 + p * 24;
+                const winH = 10 + p * 32;
+                ctx.fillRect(houseX + 6 + p * 14, baseY - houseH * 0.82, winW, winH);
+                ctx.strokeRect(houseX + 6 + p * 14, baseY - houseH * 0.82, winW, winH);
+                ctx.fillRect(houseX + 6 + p * 14, baseY - houseH * 0.42, winW, winH);
+                ctx.strokeRect(houseX + 6 + p * 14, baseY - houseH * 0.42, winW, winH);
+            }
+                        // Geparkeerde auto's netjes in de parkeervakken rechts
             for (let i = parkedCars.length - 1; i >= 0; i--) {
                 const car = parkedCars[i];
                 if (car.dist < -5 || car.dist > maxView) continue;
                 const norm = 1 - (car.dist / maxView);
                 const p = norm * norm;
                 const carBaseY = horizonY + (eyeY - horizonY) * p;
-                const curbX = centerX + (topHalfW + (bottomHalfW - topHalfW) * p);
-                const carW = 18 + p * 82;
-                const carH = 14 + p * 56;
-                const carX = curbX + 4 + p * 12;
+                const halfW = topHalfW + (bottomHalfW - topHalfW) * p;
+                const bayLeftX = centerX + halfW * 0.74;
+                const carW = halfW * 0.42;
+                const carH = 12 + p * 48;
 
+                // Schaduw & banden
                 ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
-                ctx.fillRect(carX - 3, carBaseY - 2, carW + 6, 5);
-
+                ctx.fillRect(bayLeftX - 2, carBaseY - 2, carW + 4, 4);
                 ctx.fillStyle = '#090d16';
-                ctx.fillRect(carX + carW * 0.08, carBaseY - 4, carW * 0.16, 6);
-                ctx.fillRect(carX + carW * 0.76, carBaseY - 4, carW * 0.16, 6);
+                ctx.fillRect(bayLeftX + carW * 0.08, carBaseY - 4, carW * 0.18, 5);
+                ctx.fillRect(bayLeftX + carW * 0.74, carBaseY - 4, carW * 0.18, 5);
 
+                // Onderbouw + cabine
                 ctx.fillStyle = car.color;
                 ctx.beginPath();
-                ctx.roundRect(carX, carBaseY - carH * 0.58, carW, carH * 0.55, 3 + p * 5);
+                ctx.roundRect(bayLeftX, carBaseY - carH * 0.58, carW, carH * 0.55, 3 + p * 4);
                 ctx.fill();
-
                 ctx.beginPath();
-                ctx.roundRect(carX + carW * 0.12, carBaseY - carH, carW * 0.76, carH * 0.46, 4 + p * 6);
+                ctx.roundRect(bayLeftX + carW * 0.12, carBaseY - carH, carW * 0.76, carH * 0.46, 3 + p * 5);
                 ctx.fill();
 
+                // Achterruit & buitenspiegel
                 ctx.fillStyle = '#0f172a';
                 ctx.beginPath();
-                ctx.roundRect(carX + carW * 0.18, carBaseY - carH * 0.92, carW * 0.64, carH * 0.34, 2 + p * 3);
+                ctx.roundRect(bayLeftX + carW * 0.18, carBaseY - carH * 0.92, carW * 0.64, carH * 0.34, 2 + p * 2);
                 ctx.fill();
-
                 ctx.fillStyle = car.color;
-                ctx.fillRect(carX - carW * 0.08, carBaseY - carH * 0.62, carW * 0.08, carH * 0.1);
+                ctx.fillRect(bayLeftX - carW * 0.08, carBaseY - carH * 0.62, carW * 0.08, carH * 0.1);
 
+                // Achterlichten (lichten op vlak vóór deuropening)
                 ctx.fillStyle = car.hintActive ? '#ff2a2a' : '#991b1b';
-                ctx.fillRect(carX + carW * 0.05, carBaseY - carH * 0.48, carW * 0.18, carH * 0.12);
-                ctx.fillRect(carX + carW * 0.77, carBaseY - carH * 0.48, carW * 0.18, carH * 0.12);
+                ctx.fillRect(bayLeftX + carW * 0.06, carBaseY - carH * 0.48, carW * 0.18, carH * 0.12);
+                ctx.fillRect(bayLeftX + carW * 0.76, carBaseY - carH * 0.48, carW * 0.18, carH * 0.12);
 
+                // Realistisch geproportioneerd openzwaaiend portier (ca. 45% van autobreedte)
                 if (i === targetCarIndex && doorOpenAngle > 0.02) {
-                    const swingW = (22 + p * 74) * doorOpenAngle;
-                    const doorBottomY = carBaseY - carH * 0.12;
-                    const doorTopY = carBaseY - carH * 0.88;
+                    const swingW = (carW * 0.48) * doorOpenAngle;
+                    const doorBottomY = carBaseY - carH * 0.14;
+                    const doorTopY = carBaseY - carH * 0.84;
                     const doorH = doorBottomY - doorTopY;
 
                     ctx.fillStyle = car.color;
                     ctx.strokeStyle = '#0f172a';
                     ctx.lineWidth = 1.5;
                     ctx.beginPath();
-                    ctx.moveTo(carX, doorBottomY);
-                    ctx.lineTo(carX - swingW, doorBottomY + p * 6);
-                    ctx.lineTo(carX - swingW, doorTopY + p * 4);
-                    ctx.lineTo(carX, doorTopY);
+                    ctx.moveTo(bayLeftX, doorBottomY);
+                    ctx.lineTo(bayLeftX - swingW, doorBottomY + p * 4);
+                    ctx.lineTo(bayLeftX - swingW, doorTopY + p * 3);
+                    ctx.lineTo(bayLeftX, doorTopY);
                     ctx.closePath();
                     ctx.fill();
                     ctx.stroke();
 
                     ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
-                    ctx.fillRect(carX - swingW * 0.88, doorTopY + doorH * 0.1, swingW * 0.76, doorH * 0.36);
-
+                    ctx.fillRect(bayLeftX - swingW * 0.85, doorTopY + doorH * 0.1, swingW * 0.7, doorH * 0.35);
                     ctx.fillStyle = '#ef4444';
-                    ctx.fillRect(carX - swingW, doorBottomY - doorH * 0.35, 3 + p * 2, doorH * 0.25);
+                    ctx.fillRect(bayLeftX - swingW, doorBottomY - doorH * 0.35, 2.5 + p * 2, doorH * 0.25);
                 }
             }
-                                const steerShift = playerLaneOffset * (bottomHalfW * 0.85);
-            const barCenterX = centerX + bottomHalfW * 0.5 + steerShift;
-            const barY = h - 38 + (isHoldingBrake ? 6 : 0);
 
+            // Tegenligger op de linker 50 km/u rijbaan (komt van voren met brandende koplampen)
+            if (oncomingCar.dist > -4 && oncomingCar.dist < maxView) {
+                const norm = 1 - (oncomingCar.dist / maxView);
+                const p = norm * norm;
+                const ocY = horizonY + (eyeY - horizonY) * p;
+                const halfW = topHalfW + (bottomHalfW - topHalfW) * p;
+                const ocW = halfW * 0.46;
+                const ocH = 14 + p * 52;
+                const ocX = centerX - halfW * 0.92;
+
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.roundRect(ocX, ocY - ocH * 0.58, ocW, ocH * 0.55, 3 + p * 4);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.roundRect(ocX + ocW * 0.12, ocY - ocH, ocW * 0.76, ocH * 0.46, 3 + p * 5);
+                ctx.fill();
+                // Voorruit
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(ocX + ocW * 0.18, ocY - ocH * 0.9, ocW * 0.64, ocH * 0.32);
+                // Felle koplampen
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(ocX + ocW * 0.18, ocY - ocH * 0.32, 2 + p * 5, 0, Math.PI * 2);
+                ctx.arc(ocX + ocW * 0.82, ocY - ocH * 0.32, 2 + p * 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Inhalende auto vanuit linksachter (zichtbaar zodra hij jou links voorbijrijdt!)
+            if (rearCar.dist <= 2 && rearCar.dist > -maxView) {
+                const fwdDist = -rearCar.dist;
+                const norm = 1 - (fwdDist / maxView);
+                const p = Math.max(0, Math.min(1.15, norm * norm));
+                const rcY = horizonY + (eyeY - horizonY) * p;
+                const halfW = topHalfW + (bottomHalfW - topHalfW) * p;
+                const rcW = halfW * 0.44;
+                const rcH = 14 + p * 52;
+                const rcX = centerX - halfW * 0.32;
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.roundRect(rcX, rcY - rcH * 0.58, rcW, rcH * 0.55, 3 + p * 4);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.roundRect(rcX + rcW * 0.12, rcY - rcH, rcW * 0.76, rcH * 0.46, 3 + p * 5);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(rcX + rcW * 0.18, rcY - rcH * 0.9, rcW * 0.64, rcH * 0.32);
+                ctx.fillStyle = rearCar.brakingForPlayer ? '#ff1e1e' : '#991b1b';
+                ctx.fillRect(rcX + rcW * 0.08, rcY - rcH * 0.45, rcW * 0.2, rcH * 0.12);
+                ctx.fillRect(rcX + rcW * 0.72, rcY - rcH * 0.45, rcW * 0.2, rcH * 0.12);
+            }
+                        // First-Person Fatbike Stuur & Cockpit onderaan
+            const steerShift = playerLaneOffset * (bottomHalfW * 0.72);
+            const barCenterX = centerX + bottomHalfW * 0.47 + steerShift;
+            const barY = h - 40 + (isHoldingBrake ? 6 : 0);
+
+            // Stuurbuis & stuurpen
             ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 12;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(barCenterX - 95, barY + 12);
-            ctx.quadraticCurveTo(barCenterX, barY - 12, barCenterX + 95, barY + 12);
+            ctx.moveTo(barCenterX - 96, barY + 12);
+            ctx.quadraticCurveTo(barCenterX, barY - 12, barCenterX + 96, barY + 12);
             ctx.stroke();
 
+            // Handvatten links & rechts
             ctx.strokeStyle = '#0284c7';
             ctx.lineWidth = 15;
             ctx.beginPath();
-            ctx.moveTo(barCenterX - 102, barY + 14);
+            ctx.moveTo(barCenterX - 104, barY + 14);
             ctx.lineTo(barCenterX - 68, barY + 5);
             ctx.moveTo(barCenterX + 68, barY + 5);
-            ctx.lineTo(barCenterX + 102, barY + 14);
+            ctx.lineTo(barCenterX + 104, barY + 14);
             ctx.stroke();
 
+            // Remhendels (knijpen naar het stuur bij remmen)
             const pull = isHoldingBrake ? 7 : 0;
             ctx.strokeStyle = '#cbd5e1';
             ctx.lineWidth = 4;
@@ -530,11 +786,12 @@
             ctx.lineTo(barCenterX + 96, barY + 4 + pull);
             ctx.stroke();
 
+            // E-bike LCD Display midden op het stuur
             ctx.fillStyle = '#020617';
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.roundRect(barCenterX - 36, barY - 34, 72, 34, 6);
+            ctx.roundRect(barCenterX - 38, barY - 34, 76, 34, 6);
             ctx.fill();
             ctx.stroke();
 
@@ -543,16 +800,17 @@
             ctx.textAlign = 'center';
             ctx.fillText(Math.round(currentSpeed) + ' km/u', barCenterX, barY - 12);
 
-            const mirX = barCenterX - 118;
-            const mirY = barY - 56;
-            const mirW = 74;
-            const mirH = 44;
+            // ECHTE GRAFISCHE ACHTERUITKIJKSPIEGEL LINKS OP HET STUUR
+            const mirW = 76;
+            const mirH = 46;
+            const mirX = Math.max(10, barCenterX - 122);
+            const mirY = barY - 58;
 
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(barCenterX - 84, barY + 4);
-            ctx.lineTo(mirX + mirW * 0.6, mirY + mirH);
+            ctx.lineTo(mirX + mirW * 0.65, mirY + mirH);
             ctx.stroke();
 
             ctx.save();
@@ -565,16 +823,17 @@
             ctx.fillStyle = '#334155';
             ctx.beginPath();
             ctx.moveTo(mirX + 26, mirY + 12);
-            ctx.lineTo(mirX + 48, mirY + 12);
+            ctx.lineTo(mirX + 50, mirY + 12);
             ctx.lineTo(mirX + mirW, mirY + mirH);
             ctx.lineTo(mirX, mirY + mirH);
             ctx.closePath();
             ctx.fill();
 
-            if (rearCarDist > -2 && rearCarDist < 24) {
-                const mNorm = 1 - Math.max(0, rearCarDist) / 24;
+            // Achteropkomende auto zichtbaar in de spiegel totdat hij je voorbijrijdt
+            if (rearCar.dist > 0 && rearCar.dist < 26) {
+                const mNorm = 1 - rearCar.dist / 26;
                 const mp = mNorm * mNorm;
-                const rcW = 10 + mp * 34;
+                const rcW = 10 + mp * 36;
                 const rcH = 8 + mp * 22;
                 const rcX = mirX + mirW * 0.5 - rcW * 0.5;
                 const rcY = mirY + 14 + mp * 18;
@@ -592,22 +851,32 @@
             }
             ctx.restore();
 
-            ctx.strokeStyle = '#94a3b8';
+            ctx.strokeStyle = hornVisualTimer > 0 ? '#ef4444' : '#94a3b8';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             ctx.roundRect(mirX, mirY, mirW, mirH, 10);
             ctx.stroke();
 
+            if (hornVisualTimer > 0) {
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('TOET! AUTO LINKS!', mirX, mirY - 6);
+            }
+
+            // Responsieve start-instructie (past altijd 100% op elk telefoonscherm)
             if (state === 'idle') {
-                ctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
                 ctx.fillRect(0, 0, w, h);
+                const titleSize = Math.max(13, Math.min(18, Math.floor(w / 24)));
+                const subSize = Math.max(11, Math.min(14, Math.floor(w / 32)));
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 17px sans-serif';
+                ctx.font = 'bold ' + titleSize + 'px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Kijk over je stuur, check je spiegel links & let op de auto\'s rechts', w * 0.5, h * 0.45);
+                ctx.fillText('Check je spiegel links & let op de auto\'s rechts', w * 0.5, h * 0.44);
                 ctx.fillStyle = '#cbd5e1';
-                ctx.font = '13px sans-serif';
-                ctx.fillText('Houd REM vast om te vertragen • Laat los om weer door te fietsen', w * 0.5, h * 0.45 + 24);
+                ctx.font = subSize + 'px sans-serif';
+                ctx.fillText('Sleep met je vinger of gebruik pijltjes (⬆️ ⬇️ ⬅️ ➡️)', w * 0.5, h * 0.44 + 24);
             }
 
             ctx.restore();
@@ -617,6 +886,7 @@
             const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
             lastFrameTime = now;
 
+            if (hornVisualTimer > 0) hornVisualTimer = Math.max(0, hornVisualTimer - dt);
             playerLaneOffset += (targetLaneOffset - playerLaneOffset) * 10 * dt;
 
             if (state === 'driving') {
@@ -625,23 +895,48 @@
                     const ramp = Math.min(1.15, 0.55 + brakeHoldDuration * 0.9);
                     const baseDecel = (selectedSpeed > 30) ? selectedDecel * 0.88 : selectedDecel;
                     currentSpeed = Math.max(0, currentSpeed - (baseDecel * ramp * 3.6) * dt);
+                } else if (isHoldingGas) {
+                    currentSpeed += (selectedSpeed - currentSpeed) * 3.5 * dt;
                 } else {
-                    currentSpeed += (selectedSpeed - currentSpeed) * 2.4 * dt;
+                    currentSpeed += (selectedSpeed - currentSpeed) * 2.1 * dt;
                 }
 
                 const vMs = currentSpeed / 3.6;
-                roadScroll = (roadScroll + vMs * dt * 1.15) % 14;
+                roadScroll = (roadScroll + vMs * dt * 1.2) % 14;
 
                 parkedCars.forEach((c, idx) => {
                     c.dist -= vMs * dt;
-                    if (c.dist < -6 && idx !== targetCarIndex) {
-                        c.dist += 94.5;
-                    }
+                    if (c.dist < -6 && idx !== targetCarIndex) c.dist += 110;
                 });
 
-                rearCarDist -= (rearCarSpeedMs - vMs) * dt;
-                if (rearCarDist < -8) {
-                    rearCarDist = 20 + Math.random() * 14;
+                houses.forEach(hs => {
+                    hs.dist -= vMs * dt;
+                    if (hs.dist < -8) hs.dist += 100;
+                });
+
+                // Tegenligger op 50 km/u weg (komt met 50 km/u + jouw snelheid naar voren!)
+                oncomingCar.dist -= (oncomingCar.speedMs + vMs) * dt;
+                if (oncomingCar.dist < -8) {
+                    oncomingCar.dist = 65 + Math.random() * 45;
+                }
+
+                // Achteropkomende auto (50 km/u) haalt jou in en anticipeert als je uitwijkt!
+                if (hasSwerved && rearCar.dist > 0 && rearCar.dist < 14) {
+                    rearCar.brakingForPlayer = true;
+                    rearCar.speedMs = Math.max(vMs + 1, rearCar.speedMs - 9.0 * dt);
+                    if (!rearCar.honked) {
+                        rearCar.honked = true;
+                        playCarHorn();
+                    }
+                } else {
+                    rearCar.brakingForPlayer = false;
+                    rearCar.speedMs += (13.8 - rearCar.speedMs) * 2 * dt;
+                }
+
+                rearCar.dist -= (rearCar.speedMs - vMs) * dt;
+                if (rearCar.dist < -55) {
+                    rearCar.dist = 20 + Math.random() * 16;
+                    rearCar.honked = false;
                 }
 
                 const elapsed = now - stateStartTime;
@@ -655,25 +950,35 @@
                     speedAtDoorOpen = currentSpeed;
                 }
 
-                if (doorIsOpen) {
+                // Botsing met tegenligger als je helemaal naar de linkerbaan stuurt
+                if (playerLaneOffset < -0.85 && oncomingCar.dist <= 1.8 && oncomingCar.dist >= -1.8) {
+                    crashType = 'oncoming';
+                    impactSpeed = Math.round(currentSpeed + 50);
+                    currentSpeed = 0;
+                    state = 'finished';
+                    showResults();
+                }
+
+                // Botsing met inhalende auto van linksachter
+                if (hasSwerved && playerLaneOffset < -0.25 && rearCar.dist <= 2.2 && rearCar.dist >= -2.8) {
+                    crashType = 'rear_car';
+                    impactSpeed = Math.max(Math.round(currentSpeed), Math.round(rearCar.speedMs * 3.6));
+                    currentSpeed = 0;
+                    state = 'finished';
+                    showResults();
+                }
+
+                if (doorIsOpen && state === 'driving') {
                     doorOpenAngle = Math.min(1, doorOpenAngle + 7.5 * dt);
                     const targetCar = parkedCars[targetCarIndex];
 
-                    if (hasSwerved && rearCarDist < 7.5 && rearCarDist > -2.5) {
-                        crashType = 'rear_car';
-                        impactSpeed = Math.max(Math.round(currentSpeed), 42);
+                    if (!hasSwerved && targetCar.dist <= 1.2 && targetCar.dist >= -1.2 && currentSpeed > 3) {
+                        crashType = 'door';
+                        impactSpeed = Math.round(currentSpeed);
                         currentSpeed = 0;
                         state = 'finished';
                         showResults();
-                    } else if (!hasSwerved && targetCar.dist <= 1.2 && targetCar.dist >= -1.2) {
-                        if (currentSpeed > 3) {
-                            crashType = 'door';
-                            impactSpeed = Math.round(currentSpeed);
-                            currentSpeed = 0;
-                            state = 'finished';
-                            showResults();
-                        }
-                    } else if (targetCar.dist < -1.5 || (isHoldingBrake && currentSpeed <= 0.5 && targetCar.dist > 1.2)) {
+                    } else if (targetCar.dist < -1.8 || (isHoldingBrake && currentSpeed <= 0.5 && targetCar.dist > 1.2)) {
                         currentSpeed = 0;
                         state = 'finished';
                         showResults();
@@ -685,7 +990,7 @@
             requestAnimationFrame(cockpitLoop);
         }
 
-        initCars();
+        initWorld();
         requestAnimationFrame(cockpitLoop);
     </script>
 </body>
