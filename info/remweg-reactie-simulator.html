@@ -489,16 +489,6 @@
             }
         }
 
-        canvas.addEventListener('touchstart', function(e) {
-            e.preventDefault();
-            if (e.touches.length > 0) onTouchStartHud(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: false });
-
-        canvas.addEventListener('touchmove', function(e) {
-            e.preventDefault();
-            if (e.touches.length > 0) onTouchMoveHud(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: false });
-
         canvas.addEventListener('touchend', function(e) {
             e.preventDefault();
             isTouchingCanvas = false;
@@ -521,6 +511,8 @@
                 if (isHoldingBrake) setBrake(false);
             }
         });
+
+        function drawCockpit(now) {
 
             // Zijwaarts slepen met je vinger stuurt de fiets vloeiend
             const steerNorm = Math.max(-1.15, Math.min(0, (dx / 85) - 0.1));
