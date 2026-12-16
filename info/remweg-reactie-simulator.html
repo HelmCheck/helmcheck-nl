@@ -538,18 +538,13 @@
             }
 
             // Vinger naar beneden trekken op het scherm = direct remmen!
-            if (dy > 24) {
-                if (!isHoldingBrake) setBrake(true);
-            } else if (dy < 10 && isHoldingBrake) {
-                setBrake(false);
-                isHoldingGas = true;
-            }
-                });
 
-        window.addEventListener('pointerup', function() {
-            isTouchingCanvas = false;
-            isHoldingGas = false;
-            if (isHoldingBrake) setBrake(false);
+        window.addEventListener('mouseup', function() {
+            if (isTouchingCanvas) {
+                isTouchingCanvas = false;
+                isHoldingGas = false;
+                if (isHoldingBrake) setBrake(false);
+            }
         });
 
         function drawCockpit(now) {
@@ -1020,11 +1015,6 @@
                     oncomingCar.dist = 65 + Math.random() * 45;
                 }
 
-                // Tegenligger op 50 km/u weg (komt met 50 km/u + jouw snelheid naar voren!)
-                oncomingCar.dist -= (oncomingCar.speedMs + vMs) * dt;
-                if (oncomingCar.dist < -8) {
-                    oncomingCar.dist = 65 + Math.random() * 45;
-                }
 
                 // Achteropkomende auto (50 km/u) haalt jou in en anticipeert als je uitwijkt!
                 if (hasSwerved && rearCar.dist > 0 && rearCar.dist < 14) {
